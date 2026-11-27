@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Null & Go · AEVIT 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient driving instructor in an 8-bit cabin.
+   IDEA: the AEVIT touchscreen as an arcade cabinet panel.
+   PICTURE: a live pixel road above a chunky, readable control panel.
+   COLOUR and TYPE: ink #15181c, panel #1c2026, blue #2f6bff, yellow #ffcc00; Silkscreen for numbers, Atkinson Hyperlegible for words.
+   LAYOUT: fixed 1280x800 stage scaled to the window; overlays for title, countdown, results, presenter. */
+:root{--ink:#15181c;--blue:#2f6bff;--yel:#ffcc00;--red:#e0332f;--grn:#1f9d55;--panel:#1c2026;--key:#eef1f4;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b0d10;overflow:hidden}
+body{font:16px/1.4 'Atkinson Hyperlegible',system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+button,input{font-family:inherit}
+.px{font-family:'Silkscreen',monospace}
+#fit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:800px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transform-origin:center center;flex:none}
+#top{display:flex;align-items:center;gap:16px;padding:10px 24px;border-bottom:4px solid var(--ink);background:#fff;height:56px}
+#top.wait{background:var(--ink);color:#fff}
+.logo{font-family:'Silkscreen';font-size:20px;font-weight:700;white-space:nowrap}
+#dots{display:flex;gap:4px}#dots span{width:22px;height:12px;border:2px solid var(--ink);background:#d5dae0}
+#top.wait #dots{display:none}
+.chip{padding:4px 10px;border:2px solid var(--ink);font-size:14px;font-weight:700;background:#eef1f4;white-space:nowrap;color:var(--ink)}
+.tbtn{height:34px;padding:0 10px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+#top.wait .tbtn{border-color:#4a525c;background:#2b3139;color:#fff}
+.tbtn:focus-visible,.k:focus-visible,.cta:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#scene{height:256px;flex:none;background:#7fc3ea;position:relative}
+#scene canvas{width:1280px!important;height:256px!important;image-rendering:pixelated;display:block}
+#titleScene canvas{width:1280px!important;height:300px!important;image-rendering:pixelated;display:block}
+#instr{display:flex;align-items:center;gap:16px;padding:12px 28px;min-height:104px;background:#fff}
+#say{font-size:21px;font-weight:700;line-height:1.25}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.st{padding:4px 10px;border:2px solid #c9d2de;background:#eef1f4;color:#4a525c;font-size:14px;font-weight:700;white-space:nowrap}
+.st.done{background:#e3f3ea;color:var(--grn);border-color:var(--grn)}
+.st.cur{background:var(--blue);color:#fff;border-color:var(--ink)}
+.fb{padding:4px 10px;border:2px solid;font-size:14px;font-weight:700}
+.fb.ok{background:#e3f3ea;color:var(--grn);border-color:var(--grn)}.fb.no{background:#fde8e8;color:#a51d1d;border-color:#a51d1d}
+#pwrap{flex:1;display:flex;gap:16px;padding:0 30px 24px;background:#fff;min-height:0}
+#switchCol{width:150px;display:none;flex-direction:column;gap:10px}
+#switchCol.on{display:flex}
+#switchPad{flex:1;border:4px solid var(--ink);background:var(--yel);box-shadow:5px 5px 0 var(--ink);font-size:20px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink);position:relative;overflow:hidden}
+#switchPad small{font-size:13px;font-weight:700}
+#switchPad .fill{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(47,107,255,.35)}
+.swhelp{font-size:13px;line-height:1.35;color:#4a525c}
+#panel{position:relative;flex:1;display:flex;gap:16px;padding:16px;background:var(--panel);border:4px solid var(--ink);box-shadow:6px 6px 0 #0b0d10}
+#lcol{width:230px;display:flex;flex-direction:column;gap:14px}
+#imc{flex:1.3;background:#fff;border:3px solid var(--ink);padding:10px 12px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+#imc.red{background:var(--red);color:#fff}
+#imc .h{font-size:14px;font-weight:700;opacity:.75}#imc .m{font-size:18px;font-weight:700;line-height:1.2}#imc .s{font-size:14px;line-height:1.3;opacity:.9}
+#grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:14px}
+.k{position:relative;width:100%;height:100%;border:3px solid var(--ink);border-radius:0;background:var(--key);box-shadow:4px 4px 0 var(--ink);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:4px;touch-action:none}
+.k b{font-size:20px;line-height:1.1}.k small{font-size:14px;font-weight:700;color:#3d444d;line-height:1.15;text-align:center}
+.k .bar{display:flex;gap:2px;height:9px}.k .bar i{width:9px;height:9px;background:#c9d2de}.k .bar i.f{background:var(--blue)}
+.k.tgt{border:4px solid var(--blue);box-shadow:4px 4px 0 var(--blue)}
+.k.pressed{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.k.dim{opacity:.35}
+.k.far{filter:saturate(.4)}
+.k.scan{outline:5px dashed var(--yel);outline-offset:3px}
+.k.done::after{content:"+";position:absolute;top:-11px;right:-11px;width:24px;height:24px;background:var(--grn);border:3px solid var(--ink);color:#fff;font:700 14px/18px 'Silkscreen';text-align:center}
+#alertK{background:var(--yel)}
+#gearBox{grid-column:span 2;display:flex;flex-direction:column;gap:4px}
+#gear{flex:1;display:flex;gap:4px;padding:5px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--key)}
+#gear.tgt{border:4px solid var(--blue);box-shadow:4px 4px 0 var(--blue)}
+#gear .g{flex:1;border:0;background:transparent;font:700 22px 'Silkscreen';color:var(--ink);cursor:pointer;touch-action:none}
+#gear .g.on{background:var(--ink);color:#fff}
+#gearBox small{font-size:13px;color:#c9d0d8;text-align:center}
+#rcol{width:132px;display:flex;flex-direction:column;gap:12px;color:#e7ebef}
+.gauge{border:3px solid #4a525c;background:#262b33;padding:8px;text-align:center}
+.gauge .l{font-size:15px;color:#c9d0d8}.gauge .v{font:700 38px/1 'Silkscreen'}
+#brakeG.on{background:#b8212a;border-color:#ff8a8a}
+#brakeG .v{font:700 22px 'Atkinson Hyperlegible'}
+.hint{flex:1;border:3px dashed #4a525c;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-size:13px;color:#c9d0d8}
+.hint span{padding:3px 8px;background:#e7ebef;color:var(--ink);font-weight:700;font-size:14px}
+#mask{position:absolute;inset:0;pointer-events:none;display:none}
+#hand{position:absolute;width:52px;height:52px;border:4px solid var(--yel);background:rgba(255,204,0,.25);pointer-events:none;display:none}
+/* overlays */
+.ov{position:absolute;inset:0;display:none;z-index:5}
+.ov.on{display:flex}
+#ovTitle{flex-direction:column;background:#fff}
+.cards{display:flex;gap:14px}
+.card{flex:1;text-align:left;padding:14px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#fff;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:var(--ink)}
+.card.sel{border:4px solid var(--blue);box-shadow:4px 4px 0 var(--blue)}
+.card[disabled]{opacity:.45;cursor:not-allowed}
+.card b{font-size:19px}.card span{font-size:14px;color:#4a525c;line-height:1.4}
+.tag{align-self:flex-start;padding:2px 8px;background:var(--yel);border:2px solid var(--ink);font-size:13px;font-weight:700;color:var(--ink)!important}
+.cta{height:56px;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:var(--blue);color:#fff;font-size:20px;font-weight:700;cursor:pointer;width:100%}
+.cta:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.cta[disabled]{opacity:.5;cursor:not-allowed}
+.inp{height:46px;padding:0 14px;border:3px solid var(--ink);font-size:17px;width:100%}
+.dim-ov{background:rgba(12,14,18,.74);align-items:center;justify-content:center}
+.modal{background:#fff;border:5px solid var(--ink);box-shadow:10px 10px 0 var(--blue);padding:32px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.box{padding:14px 16px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#ovPresenter{z-index:7}
+#ovResults,#ovPresenter{background:#eef1f4;padding:36px 56px;gap:36px}
+table{border-collapse:collapse;width:100%}
+td,th{padding:7px 14px;text-align:right;border-bottom:2px solid #eef1f4;font-size:16px}
+td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#4a525c}
+.row{display:flex;align-items:center;gap:12px;padding:7px 14px;background:#fff;border:2px solid var(--ink)}
+.row.me{background:#dbe6ff}
+.muted{color:#4a525c;font-size:14px}
+#toast{position:absolute;left:50%;top:270px;transform:translateX(-50%);padding:10px 18px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;border:3px solid var(--yel);display:none;z-index:4;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.k.pressed{transform:none}}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+  <div id="top">
+    <span class="logo">NULL &amp; GO</span>
+    <div id="dots"></div>
+    <span id="lessonLbl" style="font-size:15px;color:#4a525c;white-space:nowrap"></span>
+    <span id="waitLbl" style="font-size:15px;white-space:nowrap;display:none"></span>
+    <span style="flex:1"></span>
+    <span id="modeChip" class="chip">Standard</span>
+    <span id="timeLbl" class="px" style="font-size:15px">TIME 0:00</span>
+    <span id="scoreLbl" class="px" style="font-size:15px">SCORE 0</span>
+    <button id="musicBtn" class="tbtn" type="button">Music: off</button>
+    <button id="soundBtn" class="tbtn" type="button">Sound: on</button>
+    <button id="presBtn" class="tbtn" type="button" style="display:none">Presenter</button>
+  </div>
+  <div id="scene"></div>
+  <div id="instr">
+    <svg aria-hidden="true" viewBox="0 0 8 8" width="48" height="48" shape-rendering="crispEdges" style="flex:none"><rect width="8" height="8" fill="#15181c"/><rect x="2" y="1" width="4" height="4" fill="#f1c9a5"/><rect x="2" y="1" width="4" height="1" fill="#5a3a22"/><rect x="3" y="2" width="1" height="1" fill="#15181c"/><rect x="5" y="2" width="1" height="1" fill="#15181c"/><rect x="1" y="6" width="6" height="2" fill="#2f6bff"/></svg>
+    <div style="flex:1">
+      <div id="say" aria-live="polite"></div>
+      <div id="chips"></div>
+    </div>
+    <div id="instrSide" style="display:flex;gap:10px;align-items:center"></div>
+  </div>
+  <div id="pwrap">
+    <div id="switchCol">
+      <button id="switchPad" type="button"><span class="fill"></span>Switch<small>press · hold</small></button>
+      <div class="swhelp"><b>Remote switch</b> on your driving lever. Scroll (or J) moves the yellow box. Press here (or K) to choose.</div>
+    </div>
+    <div id="panel">
+      <div id="lcol">
+        <div id="imc"><span class="h">Message center</span><span class="m" id="imcM">AEVIT ready</span><span class="s" id="imcS"></span></div>
+        <div style="flex:1"><button class="k" id="alertK" data-id="alert" type="button"><b>Alert / Accept</b><small>tap accept · hold 2 s sleep</small><span class="bar"></span></button></div>
+      </div>
+      <div id="grid"></div>
+      <div id="rcol">
+        <div class="gauge"><div class="l">Speed</div><div class="v" id="spd">0</div><div class="l">mph</div></div>
+        <div class="gauge" id="brakeG"><div class="l">Brake</div><div class="v" id="brk">Off</div></div>
+        <div class="hint"><span>Right-click</span>or<span>Space</span>hold to brake</div>
+      </div>
+      <div id="mask"></div><div id="hand"></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <!-- title -->
+  <div class="ov on" id="ovTitle">
+    <div style="position:relative;height:300px;flex:none" id="titleScene">
+      <button class="tbtn presLink" type="button" style="display:none;position:absolute;right:24px;top:20px;z-index:2;height:40px;font-size:15px">Presenter panel</button>
+      <div style="position:absolute;left:56px;top:40px;padding:14px 22px;background:#fff;border:4px solid #15181c;box-shadow:6px 6px 0 #15181c"><span class="px" style="font-size:56px;font-weight:700;line-height:1">NULL &amp; GO</span></div>
+      <div style="position:absolute;left:56px;top:138px;padding:7px 14px;background:#ffcc00;border:3px solid #15181c;font-size:18px;font-weight:700">Assistive Driving Device: AEVIT™ 2.0 System</div>
+    </div>
+    <div style="flex:1;display:flex;gap:44px;padding:22px 56px;border-top:4px solid #15181c;min-height:0">
+      <div style="width:400px;display:flex;flex-direction:column;gap:14px">
+        <p style="margin:0;font-size:17px;line-height:1.5;color:#4a525c">Your first lesson on the controls a driver uses to start, shift, signal, see and shut down. Six short lessons, about 7 minutes.</p>
+        <label id="nameWrap" style="display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:700">Your name for the class board<input id="nameIn" class="inp" maxlength="20" autocomplete="off" placeholder="Type your name"></label>
+        <div id="soloBest" class="box" style="display:none;font-size:15px"></div>
+        <div id="liveNote" class="muted"></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+        <span id="chooseLbl" style="font-size:16px;font-weight:700">Choose how you'll drive (optional)</span>
+        <div class="cards">
+          <button class="card" type="button" data-mode="standard"><b>Standard</b><span class="tag" id="seatTag" style="display:none"></span><span>Reach the whole touchscreen with your mouse.</span></button>
+          <button class="card" type="button" data-mode="reach"><b>Limited hand reach</b><span>Only part of the screen is in reach. Use a remote switch for the rest.</span></button>
+          <button class="card sel" type="button" data-mode="auto"><b id="autoLbl">Let the game choose</b><span id="autoSub">You'll find out when the lesson starts.</span></button>
+        </div>
+        <button class="cta" id="enterBtn" type="button">Enter the practice garage</button>
+        <span class="muted" id="titleFoot">Standard seats are first come, first served. The lesson starts when the presenter presses Start.</span>
+      </div>
+    </div>
+  <div style="display:flex;align-items:center;gap:16px;padding:12px 56px;background:#15181c;color:#fff;font-size:15px;flex:none"><span>A class presentation by <b>Matan Benjo, Jisoo Kim &amp; Alejandra Ramirez</b></span><span style="flex:1"></span><button type="button" id="fbPresBtn" class="tbtn" style="display:none;border-color:#4a525c;background:#2b3139;color:#fff">Presenter sign-in</button><a href="https://docs.google.com/presentation/d/199L2Jp9sbogc_YrfBiZuCVq_6jrCiq4Cq9unLZFtmiI/edit?usp=sharing" target="_blank" rel="noopener" style="color:#ffcc00;font-weight:700">View our slides ↗</a></div>
+  </div>
+
+  <!-- countdown -->
+  <div class="ov dim-ov" id="ovCount">
+    <div class="modal" style="width:560px">
+      <span class="muted" style="font-size:17px" id="cdWho">The presenter pressed Start</span>
+      <span style="font-size:30px;font-weight:700">Lesson 1 starts in</span>
+      <span class="px" id="cdNum" style="font-size:120px;font-weight:700;line-height:1;color:#2f6bff">10</span>
+      <div style="width:100%;padding:16px;background:#fff2cc;border:3px solid #15181c"><div class="muted" style="font-size:15px">You're driving with</div><div id="cdMode" style="font-size:26px;font-weight:700">Limited hand reach</div><div class="muted" id="cdHow"></div></div>
+      <span class="muted" style="font-size:15px">Practice is paused. Hands off the buttons.</span>
+    </div>
+  </div>
+
+  <!-- lesson complete -->
+  <div class="ov dim-ov" id="ovDone">
+    <div class="modal" style="width:520px">
+      <span class="px" id="dnTitle" style="font-size:28px">LESSON 1 DONE</span>
+      <span class="px" id="dnPts" style="font-size:60px;color:#2f6bff;line-height:1">120</span>
+      <span id="dnSub" class="muted" style="font-size:16px"></span>
+    </div>
+  </div>
+
+  <!-- results -->
+  <div class="ov" id="ovResults">
+    <div style="flex:1.2;display:flex;flex-direction:column;gap:14px">
+      <span class="muted" style="font-size:16px" id="rsSub">Lesson complete</span>
+      <span class="px" id="rsPts" style="font-size:52px;font-weight:700;line-height:1">0 PTS</span>
+      <div style="display:flex;gap:14px">
+        <div class="box" style="flex:1"><div class="px" id="rsTime" style="font-size:28px">0:00</div><div class="muted">total time</div></div>
+        <div class="box" style="flex:1"><div class="px" id="rsMis" style="font-size:28px;color:#a51d1d">0</div><div class="muted">wrong presses</div></div>
+        <div class="box" style="flex:1.3;background:#15181c;color:#fff"><div class="px" id="rsEyes" style="font-size:28px">0 S</div><div style="font-size:14px;color:#c9d0d8">eyes on the screen while the car was moving</div></div>
+      </div>
+      <div class="box" style="padding:4px 0"><table><thead><tr><th>Lesson</th><th>Time</th><th>Mistakes</th><th>Points</th></tr></thead><tbody id="rsRows"></tbody></table></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <span class="px" style="font-size:20px" id="boardTitle">CLASS BOARD · LIVE</span>
+      <div style="display:flex;gap:12px" id="avgs">
+        <div class="box" style="flex:1"><div class="muted">Standard average</div><div class="px" id="avgS" style="font-size:24px">–</div></div>
+        <div class="box" style="flex:1;background:#fff2cc"><div class="muted">Limited reach average</div><div class="px" id="avgR" style="font-size:24px">–</div></div>
+      </div>
+      <div id="board" style="display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:300px"></div>
+      <div class="muted" style="margin-top:auto;font-size:14px;line-height:1.45"><b style="color:#15181c">Assistive Driving Device: AEVIT™ 2.0 System</b><br>Matan Benjo, Jisoo Kim &amp; Alejandra Ramirez · <a href="https://docs.google.com/presentation/d/199L2Jp9sbogc_YrfBiZuCVq_6jrCiq4Cq9unLZFtmiI/edit?usp=sharing" target="_blank" rel="noopener" style="font-weight:700">View our slides ↗</a></div>
+      <div class="box" style="font-size:15px;line-height:1.5"><b>Real AEVIT drivers</b> learn these controls with a certified driving evaluator before they ever drive. Tap vs. hold is there on purpose: it stops accidental presses at speed.</div>
+      <button class="tbtn presLink" type="button" style="display:none;height:40px">Presenter panel</button>
+      <div style="display:flex;gap:12px"><button class="cta" id="againBtn" type="button">Play again</button><button class="cta" id="closeBoardBtn" type="button" style="display:none;background:#fff;color:#15181c">Close</button></div>
+    </div>
+  </div>
+
+  <!-- presenter -->
+  <div class="ov" id="ovPresenter" style="flex-direction:column;gap:20px">
+    <div style="display:flex;align-items:center;gap:14px"><span class="px" style="font-size:36px;font-weight:700">PRESENTER PANEL</span><span style="padding:5px 12px;background:#15181c;color:#fff;font-size:14px;font-weight:700">Only you see this</span><span style="flex:1"></span><button class="tbtn" id="presClose" type="button">Back to game</button></div>
+    <div style="flex:1;display:flex;gap:32px;min-height:0">
+      <div style="width:480px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:14px">
+          <div class="box" style="flex:1"><div class="px" id="pHere" style="font-size:42px;line-height:1">0</div><div class="muted">people on the page now</div></div>
+          <div class="box" style="flex:1"><div class="px" id="pSeats" style="font-size:42px;line-height:1">0/5</div><div class="muted">Standard seats taken</div></div>
+        </div>
+        <div class="box" style="display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700">Standard seats<span style="flex:1"></span><button class="tbtn" id="seatMinus" type="button" aria-label="Fewer seats" style="width:44px;height:44px;font-size:20px">–</button><span class="px" id="seatN" style="font-size:24px;width:44px;text-align:center">5</span><button class="tbtn" id="seatPlus" type="button" aria-label="More seats" style="width:44px;height:44px;font-size:20px">+</button></div>
+        <div class="box muted" id="pExplain" style="font-size:15px;line-height:1.5"></div>
+        <button class="cta" id="startAll" type="button">Start for everyone · 10 s countdown</button>
+        <div style="display:flex;gap:12px">
+          <button class="tbtn" id="showBoard" type="button" style="flex:1;height:46px">Show class board</button>
+          <button class="tbtn" id="muteAll" type="button" style="flex:1;height:46px">Mute all players: off</button>
+        </div>
+        <button class="tbtn" id="resetAll" type="button" style="height:46px;border-color:#a51d1d;color:#a51d1d">Reset seats &amp; scores (new session)</button>
+        <span class="muted" id="pStatus"></span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0">
+        <span style="font-size:17px;font-weight:700" id="pListT">Players</span>
+        <div id="pList" style="display:flex;flex-direction:column;gap:6px;overflow:auto"></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script>
+/* ---- Firebase setup (GitHub Pages live version). Paste the firebaseConfig object here. ---- */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCjAn9lTLCA6qZ6iD53yUktcGXqqs0wfMU",
+  authDomain: "null-and-go.firebaseapp.com",
+  databaseURL: "https://null-and-go-default-rtdb.firebaseio.com",
+  projectId: "null-and-go",
+  storageBucket: "null-and-go.firebasestorage.app",
+  messagingSenderId: "687025137623",
+  appId: "1:687025137623:web:c7caca0450876e81e74d92"
+};
+const PRESENTERS = ['jk9077@nyu.edu', 'jisookim.exr@gmail.com'];
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const INK = '#15181c';
+/* ---------------- scaling ---------------- */
+const stage = $('#stage');
+let scale = 1;
+function fit(){ scale = Math.min(innerWidth/1280, innerHeight/800); stage.style.transform = `scale(${scale})`; }
+addEventListener('resize', fit); fit();
+const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
+
+/* ---------------- sound ---------------- */
+const SND = { ac:null, master:null, sfx:true, music:false, forcedMute:false, musicTimer:null, eng:null, rain:null, hold:null };
+function ac(){
+  if(!SND.ac){ try{ SND.ac = new (window.AudioContext||window.webkitAudioContext)(); SND.master = SND.ac.createGain(); SND.master.connect(SND.ac.destination); }catch(e){ return null; } }
+  if(SND.ac.state==='suspended') SND.ac.resume();
+  return SND.ac;
+}
+function canSfx(){ return SND.sfx && !SND.forcedMute; }
+function tone(f, dur, type='square', vol=.07, slideTo=0, when=0){
+  if(!canSfx()) return; const a=ac(); if(!a) return;
+  const t=a.currentTime+when, o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t); if(slideTo) o.frequency.linearRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g); g.connect(SND.master); o.start(t); o.stop(t+dur+.02);
+}
+const sfx = {
+  tap(){ tone(660,.06,'square',.05); },
+  ok(){ tone(784,.08,'square',.05); tone(1047,.14,'square',.05,0,.08); },
+  bad(){ tone(150,.22,'sawtooth',.06); },
+  tick(){ tone(1900,.02,'square',.04); }, tock(){ tone(1300,.02,'square',.04); },
+  wake(){ tone(880,.16,'sine',.08); },
+  beep(){ tone(520,.09,'square',.05); }, go(){ tone(1046,.3,'square',.06); tone(1318,.3,'square',.04); },
+  win(){ [523,659,784,1046].forEach((f,i)=>tone(f,.14,'square',.05,0,i*.1)); },
+  alarm(){ tone(880,.14,'square',.06); tone(660,.14,'square',.06,0,.16); },
+  horn(){ tone(330,.35,'sawtooth',.06); tone(415,.35,'sawtooth',.05); },
+  done(){ tone(1175,.12,'triangle',.08); },
+};
+function holdTone(on, ms){
+  const a = ac(); if(!a) return;
+  if(SND.hold){ try{ SND.hold.o.stop(); }catch(e){} SND.hold=null; }
+  if(!on || !canSfx()) return;
+  const o=a.createOscillator(), g=a.createGain(), t=a.currentTime;
+  o.type='triangle'; o.frequency.setValueAtTime(280,t); o.frequency.linearRampToValueAtTime(900,t+ms/1000);
+  g.gain.setValueAtTime(.045,t); o.connect(g); g.connect(SND.master); o.start(t); o.stop(t+ms/1000+.05);
+  SND.hold={o,g};
+}
+function loopBeds(){ // engine hum + rain noise, created once
+  const a=ac(); if(!a || SND.eng) return;
+  const o=a.createOscillator(), lp=a.createBiquadFilter(), g=a.createGain();
+  o.type='sawtooth'; o.frequency.value=45; lp.type='lowpass'; lp.frequency.value=260; g.gain.value=0;
+  o.connect(lp); lp.connect(g); g.connect(SND.master); o.start(); SND.eng={o,g};
+  const buf=a.createBuffer(1,a.sampleRate*2,a.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  const n=a.createBufferSource(); n.buffer=buf; n.loop=true;
+  const f=a.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1800; f.Q.value=.6;
+  const rg=a.createGain(); rg.gain.value=0; n.connect(f); f.connect(rg); rg.connect(SND.master); n.start(); SND.rain={g:rg};
+}
+function updateBeds(){
+  if(!SND.ac || !SND.eng) return;
+  const on = canSfx(), t=SND.ac.currentTime;
+  SND.eng.g.gain.setTargetAtTime(on && car.engine ? .018+car.speed*.0006 : 0, t, .2);
+  SND.eng.o.frequency.setTargetAtTime(42+car.speed*1.6, t, .2);
+  SND.rain.g.gain.setTargetAtTime(on ? scene.rain*.03 : 0, t, .4);
+}
+const MEL=[659,0,784,0,880,784,659,0,587,0,659,0,523,0,587,0], BAS=[131,131,196,196,175,175,196,196];
+let mstep=0;
+function setMusic(on){
+  SND.music=on; $('#musicBtn').textContent='Music: '+(on?'on':'off');
+  clearInterval(SND.musicTimer);
+  if(on){ ac(); SND.musicTimer=setInterval(()=>{ if(SND.forcedMute) return;
+    const a=ac(); if(!a) return; const m=MEL[mstep%16]; const b=BAS[Math.floor(mstep/2)%8];
+    const play=(f,d,ty,v)=>{ const o=a.createOscillator(), g=a.createGain(), t=a.currentTime; o.type=ty; o.frequency.value=f; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(SND.master); o.start(t); o.stop(t+d); };
+    if(m) play(m,.16,'triangle',.035); if(mstep%2===0) play(b,.28,'square',.02); mstep++; },170); }
+}
+$('#musicBtn').onclick=()=>setMusic(!SND.music);
+$('#soundBtn').onclick=()=>{ SND.sfx=!SND.sfx; $('#soundBtn').textContent='Sound: '+(SND.sfx?'on':'off'); if(SND.sfx) ac(); };
+
+/* ---------------- car state ---------------- */
+const HOLD_MS = { start:1500, pbrake:2000, haz:2000, ign:1000, alert:2000, wipers:1000, cruise:2000 };
+const car = {};
+function resetCar(o){
+  Object.assign(car,{ awake:true, accepted:true, asleep:false, ign:true, engine:true, gear:'P', pbrake:false, brake:false,
+    speed:0, target:20, lights:0, wipers:0, washed:false, signal:null, sigT:0, haz:false, alarm:false, ignWindow:0, shutdown:0, fault:false }, o||{});
+}
+const scene = { night:false, rain:0, sign:false, carAhead:false, gap:60, carLeaving:false, garage:false, travel:0, mud:0, wipe:0, flash:0 };
+function resetScene(o){ Object.assign(scene,{ night:false, rain:0, sign:false, carAhead:false, gap:60, carLeaving:false, garage:false, mud:0 }, o||{}); }
+
+const LABEL = { ign:'Ignition', start:'Start', pbrake:'Park brake', lights:'Lights', sigL:'◀ Left', haz:'Hazards', sigR:'Right ▶', wipers:'Wipers', horn:'Horn', cruise:'Cruise', alert:'Alert / Accept' };
+const EXPLAIN = {
+  ign:'Ignition: tap to turn on. Hold 1 s to turn off.', start:'Start: hold 1–2 s to start the engine.',
+  pbrake:'Park brake: hold 2 s to set. Tap to release.', lights:'Lights: each tap cycles Off → Park → Headlights.',
+  sigL:'Turn signal: it cancels by itself (default 10 s; 6 s in this game).', sigR:'Turn signal: it cancels by itself (default 10 s; 6 s in this game).',
+  haz:'Hazards: hold 2 s to turn on. Tap to turn off.', wipers:'Wipers: tap for Off → Low → High. Hold 1 s to wash.',
+  gear:'Smart-Shift: tap a gear while holding the brake.', alert:'Alert / Accept: tap to accept messages. Hold 2 s to sleep.',
+  horn:'Horn: not part of this lesson.', cruise:'Cruise: not part of this lesson.' };
+
+/* apply an action using the real rules; returns {ok,msg} */
+function apply(type, id, val){
+  const c=car;
+  switch(id){
+    case 'alert':
+      if(type==='hold'){ if(c.engine||c.ign) return {ok:false,msg:'Turn the ignition off before sleep.'}; c.asleep=true; c.awake=false; imc('AEVIT asleep','Zero battery draw while asleep.'); return {ok:true}; }
+      if(c.asleep||!c.awake){ c.asleep=false; c.awake=true; c.accepted=false; sfx.wake(); imc('WARNING','Only drive with AEVIT after professional training. Press ACCEPT.'); return {ok:true}; }
+      if(!c.accepted){ c.accepted=true; imc('Warning accepted','Ignition is ready.'); return {ok:true}; }
+      if(c.ignWindow>0) return {ok:false,msg:'That would switch AEVIT off (able-body mode).'};
+      imc('Nothing to accept','ALERT also turns AEVIT off in the 5-second window after ignition.'); return {ok:true};
+    case 'ign':
+      if(type==='hold'){ if(!c.ign) return {ok:false,msg:'The ignition is already off. Tap to turn it on.'}; c.ign=false; c.engine=false; c.ignWindow=0;
+        if(c.speed<1 && c.gear==='P' && !c.brake && L.id===6){ c.shutdown=10; imc('Shutdown countdown','Keep hands off the inputs and brake.'); } else imc('Ignition off',''); return {ok:true}; }
+      if(c.ign) return {ok:false,msg:'Tapping does nothing while it is on. Hold 1 s to turn it off.'};
+      if(!c.awake||!c.accepted) return {ok:false,msg:'Wake the system and accept the warning first.'};
+      c.ign=true; if(c.alarm){ c.alarm=false; c.fault=false; imc('Fault cleared','Hazards are still on.'); }
+      else if(L.id===1){ c.ignWindow=5; imc('Press ALERT to disable AEVIT','5-second window. Don\'t press it if you want AEVIT.'); }
+      else imc('Ignition on','Hold START to start the engine.');
+      return {ok:true};
+    case 'start':
+      if(type!=='hold') return {ok:false,msg:'START needs a hold: 1–2 seconds.'};
+      if(!c.ign) return {ok:false,msg:'Turn the ignition on first.'};
+      if(c.ignWindow>0) return {ok:false,msg:'Wait for the disable window to close.'};
+      if(c.engine) return {ok:false,msg:'The engine is already running.'};
+      c.engine=true; imc('Engine running','AEVIT is operating properly.'); return {ok:true};
+    case 'gear':
+      if(val===c.gear) return {ok:false,msg:'Already in '+val+'.'};
+      if(!c.brake) return {ok:false,msg:'Smart-Shift needs the brake held. Right-click or Space.'};
+      if((val==='P'||val==='R') && c.speed>1) return {ok:false,msg:'Stop the car first.'};
+      c.gear=val; imc('Gear '+val, val==='D'?'Release the park brake to drive.':''); return {ok:true};
+    case 'pbrake':
+      if(type==='hold'){ if(c.pbrake) return {ok:false,msg:'It is already set. Tap to release.'}; if(c.speed>1) return {ok:false,msg:'Stop the car first.'}; c.pbrake=true; imc('Park brake set',''); return {ok:true}; }
+      if(!c.pbrake) return {ok:false,msg:'Setting the park brake needs a 2-second hold.'};
+      c.pbrake=false; imc('Park brake released',''); return {ok:true};
+    case 'lights': c.lights=(c.lights+1)%3; imc('Lights: '+['Off','Park','Headlights'][c.lights], 'Off → Park → Headlights'); return {ok:true};
+    case 'wipers':
+      if(type==='hold'){ c.washed=true; scene.mud=0; imc('Washing','Washer fluid on.'); return {ok:true}; }
+      c.wipers=(c.wipers+1)%3; imc('Wipers: '+['Off','Low','High'][c.wipers],'Hold 1 s to wash.'); return {ok:true};
+    case 'sigL': case 'sigR': {
+      const s=id==='sigL'?'L':'R';
+      if(c.signal===s){ c.signal=null; imc('Signal off',''); return {ok:true}; }
+      c.signal=s; c.sigT=6; imc((s==='L'?'Left':'Right')+' signal on','Cancels by itself after 10 s (default, 2–30 s). 6 s here.'); return {ok:true}; }
+    case 'haz':
+      if(type==='hold'){ if(c.haz) return {ok:false,msg:'Hazards are already on. Tap to turn them off.'}; c.haz=true; imc('Hazards on','Tap to turn off.'); return {ok:true}; }
+      if(!c.haz) return {ok:false,msg:'Hazards need a 2-second hold.'};
+      c.haz=false; imc('Hazards off',''); return {ok:true};
+    case 'horn': sfx.horn(); return {ok:true};
+    case 'cruise': return {ok:false,msg:'Cruise is not part of this lesson.'};
+  }
+  return {ok:true};
+}
+
+/* ---------------- lessons ---------------- */
+const A = (id, type) => (t, i) => i===id && (!type || t===type);
+const NONE = () => false;
+const LESSONS = [
+ { id:1, name:'Wake & start', car:{ awake:false, asleep:true, accepted:false, ign:false, engine:false, pbrake:true }, scene:{},
+   steps:[
+   { chip:'Wake', say:'The system is asleep. Tap ALERT to wake it.', allow:A('alert'), done:c=>c.awake, tgt:'alert' },
+   { chip:'Accept warning', say:'Read the warning, then tap ACCEPT (the same yellow button).', allow:A('alert'), done:c=>c.accepted, tgt:'alert' },
+   { chip:'Ignition on', say:'Tap IGNITION to turn it on.', allow:A('ign','tap'), done:c=>c.ign, tgt:'ign' },
+   { chip:'Skip the disable window', say:'For 5 seconds, ALERT would switch AEVIT off. Don\'t press anything. Just wait.', allow:NONE, hint:'Wait! Pressing now could switch AEVIT off.', done:c=>c.ignWindow<=0, tgt:null },
+   { chip:'Hold START', say:'Now hold START for 1–2 seconds, until the bar fills.', allow:A('start'), done:c=>c.engine, tgt:'start' } ] },
+ { id:2, name:'Get moving', car:{ pbrake:true }, scene:{},
+   steps:[
+   { chip:'Hold brake', say:'Hold the brake: right-click or Space. Keep holding.', allow:NONE, hint:'Brake first: right-click or Space.', done:c=>c.brake, tgt:'brake' },
+   { chip:'Shift to D', say:'Keep the brake held and tap D.', allow:A('gear'), done:c=>c.gear==='D', tgt:'gear' },
+   { chip:'Release park brake', say:'Tap PARK BRAKE to release it.', allow:A('pbrake'), done:c=>!c.pbrake, tgt:'pbrake' },
+   { chip:'Let go', say:'Now let go of the brake. The car starts to roll.', allow:NONE, hint:'Just let go of the brake.', done:c=>!c.brake && c.speed>3, tgt:null } ] },
+ { id:3, name:'Signals & hazards', car:{ gear:'D', speed:20 }, scene:{ sign:true },
+   steps:[
+   { chip:'Signal left', say:'A left turn is coming. Tap ◀ LEFT to signal.', allow:A('sigL','tap'), done:c=>c.signal==='L', tgt:'sigL' },
+   { chip:'Watch auto-cancel', say:'Make the turn. Watch: the signal turns itself off.', allow:NONE, hint:'No need to press anything. Watch the signal.', done:c=>c.signal===null, tgt:null, exit:()=>{ scene.sign=false; } },
+   { chip:'Brake to stop', say:'A car has stopped ahead! Hold the brake until you stop.', allow:NONE, hint:'Brake: right-click or Space.', enter:()=>{ scene.carAhead=true; scene.gap=90; S.tooClose=false; }, done:c=>c.speed<.5 && c.brake, tgt:'brake' },
+   { chip:'Hold hazards', say:'Keep braking. Hold HAZARDS for 2 seconds to warn drivers behind you.', allow:A('haz'), done:c=>c.haz, tgt:'haz' },
+   { chip:'Hazards off · go', say:'The car ahead moved on. Tap HAZARDS to turn them off, then let go of the brake.', allow:A('haz','tap'), enter:()=>{ scene.carLeaving=true; }, done:c=>!c.haz && c.speed>3, tgt:'haz' } ] },
+ { id:4, name:'Night & rain', car:{ gear:'D', speed:22 }, scene:{ night:true },
+   steps:[
+   { chip:'Headlights', say:'It\'s getting dark. Tap LIGHTS until you reach Headlights.', allow:A('lights'), done:c=>c.lights===2, tgt:'lights' },
+   { chip:'Wipers Low', say:'It\'s starting to rain. Tap WIPERS once for Low.', allow:A('wipers','tap'), enter:()=>{ scene.rain=1; }, done:c=>c.wipers===1, tgt:'wipers' },
+   { chip:'Wipers High', say:'Heavy rain now. Tap WIPERS again for High.', allow:A('wipers','tap'), enter:()=>{ scene.rain=2; }, done:c=>c.wipers===2, tgt:'wipers' },
+   { chip:'Wash', say:'Mud on the windshield! Hold WIPERS for 1 second to wash.', allow:A('wipers','hold'), hint:'Hold it. A tap changes the wiper speed.', enter:()=>{ scene.mud=1; car.washed=false; }, done:c=>c.washed, tgt:'wipers' } ] },
+ { id:5, name:'Alarm', car:{ gear:'D', speed:22, lights:2 }, scene:{ night:true },
+   steps:[
+   { chip:'Drive', say:'Night drive. Stay alert…', allow:NONE, hint:'Nothing to press yet.', timer:3, done:()=>false, tgt:null },
+   { chip:'Brake to stop', say:'THROTTLE FAULT! The hazards came on and the engine stopped. Hold the brake until you stop.', allow:NONE, hint:'Brake: right-click or Space.',
+     enter:()=>{ car.alarm=true; car.fault=true; car.haz=true; car.engine=false; imc('THROTTLE FAULT','Engine stopped. Do not drive while the alarm is active.'); }, done:c=>c.speed<.5 && c.brake, tgt:'brake' },
+   { chip:'Shift to P', say:'Keep braking and tap P.', allow:A('gear'), done:c=>c.gear==='P', tgt:'gear' },
+   { chip:'Ignition off', say:'Turn the ignition off: hold IGNITION for 1 second.', allow:A('ign','hold'), hint:'Hold it for 1 second.', done:c=>!c.ign, tgt:'ign' },
+   { chip:'Ignition on', say:'Tap IGNITION to turn it back on.', allow:A('ign','tap'), done:c=>c.ign, tgt:'ign' },
+   { chip:'Hazards off', say:'Turn off the hazards: tap HAZARDS.', allow:A('haz','tap'), done:c=>!c.haz, tgt:'haz' },
+   { chip:'Restart', say:'Restart the engine: hold START.', allow:A('start'), done:c=>c.engine, tgt:'start' } ] },
+ { id:6, name:'Park & shut down', car:{ gear:'D', speed:18 }, scene:{},
+   steps:[
+   { chip:'Brake to stop', say:'Time to park. Hold the brake until you stop.', allow:NONE, hint:'Brake: right-click or Space.', done:c=>c.speed<.5 && c.brake, tgt:'brake' },
+   { chip:'Shift to P', say:'Keep braking and tap P.', allow:A('gear'), done:c=>c.gear==='P', tgt:'gear' },
+   { chip:'Set park brake', say:'Set the park brake: hold PARK BRAKE for 2 seconds.', allow:A('pbrake','hold'), hint:'Hold it for 2 seconds.', done:c=>c.pbrake, tgt:'pbrake' },
+   { chip:'Hands off', say:'Let go of the brake and keep your hands still.', allow:NONE, hint:'Just let go of the brake.', done:c=>!c.brake, tgt:null },
+   { chip:'Engine off', say:'Turn the engine off: hold IGNITION for 1 second.', allow:A('ign','hold'), hint:'Hold it for 1 second.', done:c=>!c.ign, tgt:'ign' },
+   { chip:'Countdown', enter:()=>{ if(car.shutdown<=0) car.shutdown=10; }, say:'Shutdown countdown. Don\'t touch the brake or any button until it ends. (Real system: 60 s.)', allow:NONE, hint:'Hands off! That restarts the countdown.', onWrong:()=>{ car.shutdown=10; }, done:c=>c.shutdown<=0 && !c.ign, tgt:null },
+   { chip:'Hold ALERT', say:'Last step: hold ALERT for 2 seconds to put AEVIT to sleep.', allow:A('alert','hold'), done:c=>c.asleep, tgt:'alert' } ] },
+];
+const PRACTICE = { id:0, name:'Practice', car:{}, scene:{ garage:true }, practice:true,
+  steps:[
+  { chip:'1 Brake', say:'101 · Card 1 of 4: Brake. Hold right-click or Space. Watch the BRAKE box turn red.', allow:NONE, hint:'Try the brake: right-click or Space.', done:()=>S.brakeHeld>.6, tgt:'brake' },
+  { chip:'2 Tap', say:'Card 2 of 4: Tap vs. hold. Tap LIGHTS once.', allow:A('lights','tap'), done:c=>c.lights>=1, tgt:'lights' },
+  { chip:'2 Hold', say:'Now press and HOLD Park brake until the bar fills. A quick tap won\'t work.', allow:A('pbrake'), done:c=>c.pbrake, tgt:'pbrake' },
+  { chip:'3 Switch', say:'Card 3 of 4: Remote switch. Scroll (or J) to move the yellow box to HAZARDS. Then press and hold the SWITCH (or K).', allow:A('haz'), reach:true, done:c=>c.haz, tgt:'haz' },
+  { chip:'4 Free play', say:'Card 4 of 4: Free play. Press anything. The message center explains each button.', free:true, done:()=>false, tgt:null } ] };
+
+/* ---------------- game state ---------------- */
+const S = { screen:'title', mode:'standard', choice:'auto', live:false, li:-1, si:0, lessonT:0, stepT:0, mistakes:0, eyes:0, results:[], brakeHeld:0,
+  feedback:null, fbT:0, press:null, scan:0, overPanel:false, practiceReach:false, name:'', countdown:0, doneT:0 };
+let L = PRACTICE;
+
+function imc(m, s, red){ $('#imcM').textContent=m; $('#imcS').textContent=s||''; }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',1800); }
+function feedback(ok, msg){ S.feedback=[ok,msg]; S.fbT=3; renderChips(); }
+
+function startLesson(i){
+  S.li=i; L = i<0 ? PRACTICE : LESSONS[i];
+  resetCar(L.car); resetScene(L.scene);
+  if(i<0) resetScene({garage:true});
+  S.si=0; S.lessonT=0; S.stepT=0; S.mistakes=0; S.feedback=null; S.press=null;
+  imc(car.asleep?'Asleep':'AEVIT ready', car.asleep?'Tap ALERT to wake.':'');
+  if(L.id===5) imc('AEVIT ready','Headlights on.');
+  enterStep();
+  renderTop(); renderAll();
+}
+function step(){ return L.steps[S.si]; }
+function enterStep(){ const st=step(); S.stepT=0; if(st && st.enter) st.enter(); renderChips(); layoutReach(); }
+function advance(){
+  const st=step(); if(st && st.exit) st.exit();
+  if(!L.practice) sfx.ok();
+  else sfx.done();
+  S.si++;
+  if(S.si>=L.steps.length){ finishLesson(); return; }
+  enterStep();
+}
+function finishLesson(){
+  const secs=S.lessonT, pts=Math.max(30, Math.round(150 - S.mistakes*12 - Math.max(0, secs-35)));
+  S.results.push({ name:L.name, time:secs, mistakes:S.mistakes, pts });
+  sfx.win();
+  $('#dnTitle').textContent='LESSON '+L.id+' DONE';
+  $('#dnPts').textContent='+'+pts;
+  $('#dnSub').textContent=fmt(secs)+' · '+S.mistakes+(S.mistakes===1?' mistake':' mistakes');
+  $('#ovDone').classList.add('on'); S.screen='done'; S.doneT=2.2;
+  pushProgress();
+}
+function nextAfterDone(){
+  $('#ovDone').classList.remove('on');
+  if(S.li+1 < LESSONS.length){ S.screen='lesson'; startLesson(S.li+1); }
+  else showResults();
+}
+
+/* ---------------- input: presses ---------------- */
+function holdMs(id){ return HOLD_MS[id]||0; }
+function startPress(id, val, viaSwitch){
+  if(S.screen!=='lesson' && S.screen!=='practice') return;
+  ac(); loopBeds();
+  if(S.press) return;
+  if(isReach() && !viaSwitch && FAR[id]){ sfx.bad(); toast('Out of reach. Use the remote switch.'); if(!L.practice) mistake(null,true); return; }
+  S.press={ id, val, t0:performance.now(), held:false, viaSwitch };
+  sfx.tap();
+  if(holdMs(id)) holdTone(true, holdMs(id));
+  renderPress();
+}
+function endPress(){
+  const p=S.press; if(!p) return; S.press=null; holdTone(false);
+  if(!p.held) act('tap', p.id, p.val);
+  renderPress(); renderAll();
+}
+function act(type, id, val){
+  if(S.screen!=='lesson' && S.screen!=='practice') return;
+  const st=step();
+  if(L.practice && st && st.free){ const r=apply(type,id,val); if(r.ok) imc(EXPLAIN[id]?$('#imcM').textContent:'', EXPLAIN[id]); else { imc(r.msg, EXPLAIN[id]||''); sfx.bad(); } renderAll(); return; }
+  if(st && st.allow(type,id,val)){
+    const r=apply(type,id,val);
+    if(!r.ok) mistake(r.msg);
+  } else {
+    mistake(st && st.hint ? st.hint : 'Not that one. Look for the blue outline.');
+    if(st && st.onWrong) st.onWrong();
+  }
+  checkStep(); renderAll();
+}
+function mistake(msg, silent){
+  if(!silent) sfx.bad();
+  if(!L.practice) S.mistakes++;
+  if(msg) feedback(false, msg);
+}
+function checkStep(){ const st=step(); if(st && !st.free && st.done(car)){ if(S.feedback && !S.feedback[0]) S.feedback=null; advance(); } }
+
+function setBrake(on){
+  if(S.screen!=='lesson' && S.screen!=='practice') { car.brake=false; return; }
+  if(car.brake===on) return; car.brake=on; ac(); loopBeds();
+  const st=step();
+  if(on && st && st.onWrong && L.id===6 && S.si===5){ mistake(st.hint); st.onWrong(); }
+  renderAll(); checkStep();
+}
+
+/* pointer wiring */
+const stageEl=$('#stage');
+stageEl.addEventListener('contextmenu', e=>{ e.preventDefault(); });
+stageEl.addEventListener('pointerdown', e=>{
+  if(e.button===2){ e.preventDefault(); setBrake(true); return; }
+  if(e.button!==0) return;
+  const k=e.target.closest('[data-id]'), g=e.target.closest('.g');
+  if(e.target.closest('#switchPad')){ e.preventDefault(); const s=SCAN[S.scan]; startPress(s.id, s.val, true); return; }
+  if(g){ e.preventDefault(); startPress('gear', g.dataset.g); return; }
+  if(k && k.closest('#panel')){ e.preventDefault(); startPress(k.dataset.id); }
+});
+addEventListener('pointerup', e=>{ if(e.button===2){ setBrake(false); return; } if(e.button===0) endPress(); });
+addEventListener('blur', ()=>{ setBrake(false); endPress(); });
+addEventListener('keydown', e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) setBrake(true); }
+  if(e.code==='KeyJ' && !e.repeat && isReach()){ moveScan(1); }
+  if(e.code==='KeyK' && !e.repeat && isReach()){ const s=SCAN[S.scan]; startPress(s.id, s.val, true); }
+});
+addEventListener('keyup', e=>{ if(e.code==='Space') setBrake(false); if(e.code==='KeyK') endPress(); });
+stageEl.addEventListener('wheel', e=>{ if(!isReach()) return; e.preventDefault(); const now=performance.now(); if(now-(S.wheelT||0)<140) return; S.wheelT=now; moveScan(e.deltaY>0||e.deltaX>0?1:-1); }, {passive:false});
+$('#panel').addEventListener('pointerenter', ()=>S.overPanel=true);
+$('#panel').addEventListener('pointerleave', ()=>S.overPanel=false);
+
+/* ---------------- panel build ---------------- */
+const GRID=['ign','start','pbrake','lights','sigL','haz','sigR','wipers','GEAR','horn','cruise'];
+const SCAN=[{id:'alert'},{id:'ign'},{id:'start'},{id:'pbrake'},{id:'lights'},{id:'sigL'},{id:'haz'},{id:'sigR'},{id:'wipers'},{id:'gear',val:'P'},{id:'gear',val:'R'},{id:'gear',val:'N'},{id:'gear',val:'D'},{id:'horn'},{id:'cruise'}];
+(function build(){
+  const g=$('#grid');
+  g.innerHTML=GRID.map(id=> id==='GEAR'
+    ? `<div id="gearBox"><div id="gear">${['P','R','N','D'].map(x=>`<button type="button" class="g" data-g="${x}">${x}</button>`).join('')}</div><small>Smart-Shift · needs brake held</small></div>`
+    : `<div style="min-height:0"><button type="button" class="k" data-id="${id}"><b>${LABEL[id]}</b><small></small><span class="bar"></span></button></div>`).join('');
+  document.querySelectorAll('.k').forEach(k=>{ if(HOLD_MS[k.dataset.id]) k.querySelector('.bar').innerHTML='<i></i>'.repeat(10); });
+  const d=$('#dots'); d.innerHTML='<span></span>'.repeat(6);
+})();
+const K = id => document.querySelector(`.k[data-id="${id}"]`);
+
+/* reach geometry */
+let FAR={}; const REACH_R=430;
+function isReach(){ if(S.screen==='practice'){ const st=step(); return S.practiceReach || !!(st&&st.reach); } return S.screen==='lesson' && S.mode==='reach'; }
+function layoutReach(){
+  const on=isReach();
+  $('#switchCol').classList.toggle('on', on);
+  $('#mask').style.display=on?'block':'none'; $('#hand').style.display=on?'block':'none';
+  FAR={};
+  if(!on){ document.querySelectorAll('.k,.g').forEach(k=>k.classList.remove('far','scan')); return; }
+  requestAnimationFrame(()=>{
+    const p=$('#panel').getBoundingClientRect(), hx=0, hy=p.height/scale;
+    $('#mask').style.background=`radial-gradient(circle ${REACH_R}px at ${hx}px ${hy}px, transparent 98%, rgba(8,10,13,.62) 100%)`;
+    const h=$('#hand'); h.style.left=(hx+8)+'px'; h.style.top=(hy-62)+'px';
+    const test=(el)=>{ const r=el.getBoundingClientRect(); const cx=(r.left+r.width/2-p.left)/scale, cy=(r.top+r.height/2-p.top)/scale; return Math.hypot(cx-hx, cy-hy) > REACH_R; };
+    document.querySelectorAll('.k').forEach(k=>{ const f=test(k); FAR[k.dataset.id]=f; k.classList.toggle('far',f); });
+    FAR.gear = test($('#gear'));
+    renderScan();
+  });
+}
+function moveScan(d){ S.scan=(S.scan+d+SCAN.length)%SCAN.length; sfx.tick(); renderScan(); }
+function renderScan(){
+  document.querySelectorAll('.k,.g').forEach(k=>k.classList.remove('scan'));
+  if(!isReach()) return;
+  const s=SCAN[S.scan]; const el = s.id==='gear' ? document.querySelector(`.g[data-g="${s.val}"]`) : K(s.id);
+  if(el) el.classList.add('scan');
+}
+
+/* ---------------- rendering ---------------- */
+function fmt(t){ t=Math.max(0,Math.floor(t)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
+function renderTop(){
+  const top=$('#top'), practice=S.screen==='practice';
+  top.classList.toggle('wait', practice);
+  $('#lessonLbl').style.display=practice?'none':'inline'; $('#waitLbl').style.display=practice?'inline':'none';
+  if(!practice && S.li>=0) $('#lessonLbl').textContent=`Lesson ${L.id} of 6 · ${L.name}`;
+  const dots=document.querySelectorAll('#dots span');
+  dots.forEach((d,i)=>{ d.style.background = i<S.li ? 'var(--grn)' : i===S.li ? 'var(--blue)' : '#d5dae0'; });
+  const mc=$('#modeChip');
+  if(practice){ mc.textContent='Practice · nothing counts'; mc.style.background='#2b3139'; mc.style.color='#fff'; }
+  else { mc.textContent = S.mode==='reach'?'Limited hand reach':'Standard'; mc.style.background = S.mode==='reach'?'#fff2cc':'#eef1f4'; mc.style.color=INK; }
+  $('#timeLbl').style.display=practice?'none':'inline'; $('#scoreLbl').style.display=practice?'none':'inline';
+}
+function renderChips(){
+  const st=step(); $('#say').textContent = st ? st.say : '';
+  const ch=$('#chips'); ch.textContent='';
+  L.steps.forEach((s,i)=>{ const e=document.createElement('span'); e.className='st'+(i<S.si?' done':i===S.si?' cur':''); e.textContent=(i<S.si?'✓ ':'')+s.chip; ch.appendChild(e); });
+  if(S.feedback){ const f=document.createElement('span'); f.className='fb '+(S.feedback[0]?'ok':'no'); f.textContent=S.feedback[1]; ch.appendChild(f); }
+  renderSide();
+}
+function renderSide(){
+  const side=$('#instrSide'); side.textContent='';
+  if(S.screen!=='practice') return;
+  const st=step();
+  if(st && st.free){
+    const mk=(t,on,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.textContent=t; if(on){ b.style.background='#15181c'; b.style.color='#fff'; } b.onclick=fn; side.appendChild(b); };
+    mk('Try: Standard', !S.practiceReach, ()=>{ S.practiceReach=false; layoutReach(); renderSide(); });
+    mk('Try: Limited reach', S.practiceReach, ()=>{ S.practiceReach=true; layoutReach(); renderSide(); });
+    if(!S.live){ const b=document.createElement('button'); b.type='button'; b.className='cta'; b.style.width='200px'; b.style.height='48px'; b.style.fontSize='17px'; b.textContent='Start lesson 1'; b.onclick=()=>beginCountdown(soloMode()); side.appendChild(b); }
+  } else if(st){
+    const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.textContent='Skip card'; b.onclick=()=>{ advance(); renderAll(); }; side.appendChild(b);
+  }
+}
+const subTxt = id => {
+  const c=car;
+  switch(id){
+    case 'ign': return c.ign?'ON · hold 1 s for off':'OFF · tap for on';
+    case 'start': return c.engine?'running':'hold 1–2 s';
+    case 'pbrake': return c.pbrake?'SET · tap to release':'hold 2 s to set';
+    case 'lights': return ['Off','Park','Headlights'][c.lights];
+    case 'wipers': return ['Off','Low','High'][c.wipers]+' · hold to wash';
+    case 'sigL': return c.signal==='L'?'auto-cancel in '+Math.ceil(c.sigT)+' s':'';
+    case 'sigR': return c.signal==='R'?'auto-cancel in '+Math.ceil(c.sigT)+' s':'';
+    case 'haz': return c.haz?(c.fault?'ON (automatic)':'ON · tap for off'):'hold 2 s';
+    case 'alert': return 'tap accept · hold 2 s sleep';
+    default: return '';
+  }
+};
+function renderAll(){
+  const st=step(); const blink = (performance.now()/400|0)%2===0;
+  document.querySelectorAll('.k').forEach(k=>{
+    const id=k.dataset.id;
+    k.querySelector('small').textContent=subTxt(id);
+    k.classList.toggle('tgt', !!st && st.tgt===id && S.screen!=='title');
+    k.classList.toggle('dim', id==='horn'||id==='cruise');
+    let bg = id==='alert' ? 'var(--yel)' : 'var(--key)';
+    if(id==='lights' && car.lights) bg='#fff1b8';
+    if(id==='pbrake' && car.pbrake) bg='#ffd7a8';
+    if((id==='sigL'&&car.signal==='L')||(id==='sigR'&&car.signal==='R')) bg = blink?'#9be3b8':'#c9f0d8';
+    if(id==='haz' && car.haz) bg = blink?'#ffb259':'#ffd7a8';
+    if(id==='wipers' && car.wipers) bg='#cfe3ff';
+    if(id==='start' && car.engine) bg='#c9f0d8';
+    if(id==='ign' && car.ign) bg='#c9f0d8';
+    k.style.background=bg;
+  });
+  $('#gear').classList.toggle('tgt', !!st && st.tgt==='gear');
+  document.querySelectorAll('.g').forEach(g=>g.classList.toggle('on', g.dataset.g===car.gear));
+  $('#spd').textContent=Math.round(car.speed);
+  $('#brakeG').classList.toggle('on', car.brake); $('#brk').textContent=car.brake?'On':'Off';
+  $('#brakeG').style.outline = st && st.tgt==='brake' && !car.brake ? '4px solid var(--blue)' : 'none';
+  $('#imc').classList.toggle('red', car.alarm);
+  if(!S.live || S.screen!=='practice') $('#scoreLbl').textContent='SCORE '+S.results.reduce((a,r)=>a+r.pts,0);
+}
+function renderPress(){
+  document.querySelectorAll('.k').forEach(k=>{ k.classList.remove('pressed'); k.querySelectorAll('.bar i').forEach(i=>i.classList.remove('f')); });
+  $('#switchPad .fill').style.height='0';
+  const p=S.press; if(!p) return;
+  const el = p.id==='gear' ? null : K(p.id);
+  if(el) el.classList.add('pressed');
+  const ms=holdMs(p.id); if(!ms) return;
+  const f=Math.min(1,(performance.now()-p.t0)/ms);
+  if(el) el.querySelectorAll('.bar i').forEach((i,n)=>i.classList.toggle('f', n < Math.round(f*10)));
+  if(p.viaSwitch) $('#switchPad .fill').style.height=(f*100)+'%';
+}
+
+/* ---------------- tick ---------------- */
+let last=performance.now(), tickAcc=0, sigSnd=0, alarmSnd=0, uiT=0;
+function tick(){
+  const now=performance.now(); let dt=Math.min(.1,(now-last)/1000); last=now;
+  if(S.screen==='countdown'){ const prev=Math.ceil(S.countdown); S.countdown-=dt; const n=Math.ceil(S.countdown); $('#cdNum').textContent=Math.max(0,n); if(n!==prev && n>0) sfx.beep(); if(S.countdown<=0){ sfx.go(); $('#ovCount').classList.remove('on'); S.screen='lesson'; startLesson(0); } }
+  if(S.screen==='done'){ S.doneT-=dt; if(S.doneT<=0) nextAfterDone(); }
+  const active = S.screen==='lesson'||S.screen==='practice';
+  if(active){
+    if(S.screen==='lesson'){ S.lessonT+=dt; $('#timeLbl').textContent='TIME '+fmt(S.results.reduce((a,r)=>a+r.time,0)+S.lessonT); }
+    S.stepT+=dt;
+    if(car.brake) S.brakeHeld+=dt; else S.brakeHeld=0;
+    // press hold
+    if(S.press){ const ms=holdMs(S.press.id); if(ms && !S.press.held && now-S.press.t0>=ms){ S.press.held=true; holdTone(false); sfx.done(); act('hold', S.press.id, S.press.val); } renderPress(); }
+    // physics
+    const c=car;
+    const drive = c.engine && c.gear==='D' && !c.pbrake;
+    if(c.brake) c.speed=Math.max(0,c.speed-14*dt);
+    else if(drive) c.speed=Math.min(c.target, c.speed+6*dt);
+    else if(!drive) c.speed=Math.max(0,c.speed-(c.fault?5:8)*dt);
+    if(scene.carAhead && !scene.carLeaving){ scene.gap=Math.max(6, scene.gap - c.speed*dt*0.6); if(scene.gap<=6 && c.speed>0){ c.speed=0; if(!S.tooClose){ S.tooClose=true; mistake('Too close! Brake earlier.'); } } }
+    if(scene.carLeaving){ scene.gap+=dt*14; if(scene.gap>80){ scene.carAhead=false; scene.carLeaving=false; } }
+    scene.travel += c.speed*dt*0.35;
+    if(c.signal){ c.sigT-=dt; sigSnd-=dt; if(sigSnd<=0){ sigSnd=.4; ((now/400|0)%2?sfx.tick:sfx.tock)(); } if(c.sigT<=0){ c.signal=null; imc('Signal cancelled','It turned off by itself.'); } }
+    else if(c.haz){ sigSnd-=dt; if(sigSnd<=0){ sigSnd=.4; ((now/400|0)%2?sfx.tick:sfx.tock)(); } }
+    if(c.alarm){ alarmSnd-=dt; if(alarmSnd<=0){ alarmSnd=.9; sfx.alarm(); } }
+    if(c.ignWindow>0){ c.ignWindow-=dt; $('#imcS').textContent='Closes in '+Math.max(0,Math.ceil(c.ignWindow))+' s. Don\'t press it.'; if(c.ignWindow<=0) imc('Disable window closed','Driving with AEVIT controls.'); }
+    if(c.shutdown>0 && !c.ign){ c.shutdown-=dt; $('#imcM').textContent='Shutdown countdown 0:'+String(Math.max(0,Math.ceil(c.shutdown))).padStart(2,'0'); }
+    if(S.overPanel && c.speed>.5 && S.screen==='lesson') S.eyes+=dt;
+    const st=step(); if(st && st.timer && S.stepT>=st.timer){ advance(); }
+    if(S.fbT>0){ S.fbT-=dt; if(S.fbT<=0){ S.feedback=null; renderChips(); } }
+    checkStep();
+    uiT-=dt; if(uiT<=0){ uiT=.1; renderAll(); }
+    updateBeds();
+  }
+}
+
+/* ---------------- p5 pixel scene ---------------- */
+const GW=160, GH=32, HZ=13;
+let bgDay, bgNight, bgGarage;
+function sketch(p){
+  p.setup=()=>{ const cv=p.createCanvas(GW,GH); cv.parent('scene'); p.pixelDensity(1); p.noSmooth(); p.noStroke(); bgDay=mkBg(p,false,false); bgNight=mkBg(p,true,false); bgGarage=mkBg(p,false,true); };
+  p.draw=()=>{ tick(); drawScene(p); };
+}
+function mkBg(p, night, garage){
+  const g=p.createGraphics(GW,HZ); g.pixelDensity(1); g.noStroke(); g.noSmooth();
+  const A=night?'#0e1630':'#7fc3ea', B=night?'#1c2a4f':'#b8e0f2';
+  for(let y=0;y<HZ;y++) for(let x=0;x<GW;x++){ const t=y/(HZ-1); g.fill(t>.55||(t>.35&&(x+y)%2===0)?B:A); g.rect(x,y,1,1); }
+  if(garage){ g.fill('#3b414a'); g.rect(0,0,GW,HZ); g.fill('#454c56'); g.rect(0,HZ-5,GW,5); g.fill('#2c3138'); for(let x=20;x<140;x+=20) g.rect(x,3,18,5); g.fill('#fff1a6'); g.rect(68,1,24,1); return g; }
+  if(night){ const r=mulberry(7); g.fill('#dfe6ff'); for(let i=0;i<26;i++) g.rect(Math.floor(r()*GW),Math.floor(r()*(HZ-5)),1,1); }
+  else { g.fill('#fff1a6'); for(let y=2;y<9;y++) for(let x=126;x<136;x++) if((x-130.5)**2+(y-5)**2<14) g.rect(x,y,1,1); }
+  for(let x=0;x<GW;x++){ const top=HZ-3-Math.floor(2.5+2.5*Math.sin(x/9)+1.5*Math.sin(x/4.1)); g.fill(night?((x/7|0)%2?'#22392b':'#1d3326'):((x/7|0)%2?'#5b9867':'#4f8a5b')); g.rect(x,top,1,HZ-top); }
+  return g;
+}
+function mulberry(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function drawScene(p){
+  const night=scene.night, garage=scene.garage;
+  p.image(garage?bgGarage:night?bgNight:bgDay,0,0);
+  const road=garage?'#5a5f68':night?'#2a2d33':'#4b4f58', edge=night?'#9a9a9a':'#e9e9e9';
+  const g1=garage?'#8c939c':night?'#28401f':'#6fae4e', g2=garage?'#848b94':night?'#223a1a':'#62a044';
+  for(let y=HZ;y<GH;y++){
+    const t=(y-HZ)/(GH-HZ), half=3+t*GW*.55, z=1/(t+.08), stripe=Math.floor(z*2.2 - scene.travel)%2===0;
+    p.fill(stripe?g1:g2); p.rect(0,y,GW,1);
+    let rc=road; if(night && car.lights===2 && t>.3) rc='#45453f'; if(night && car.lights===1 && t>.6) rc='#34352f';
+    p.fill(rc); p.rect(Math.round(GW/2-half),y,Math.round(half*2),1);
+    const ew=Math.max(1,Math.round(1+t*1.5)); p.fill(edge); p.rect(Math.round(GW/2-half),y,ew,1); p.rect(Math.round(GW/2+half-ew),y,ew,1);
+    if(!garage && Math.floor(z*3 - scene.travel*1.3)%2===0 && t>.05){ p.fill(night?'#c9a92e':'#f4d34a'); const w=Math.max(1,Math.round(1+t*1.6)); p.rect(Math.round(GW/2-w/2),y,w,1); }
+    if(garage && Math.abs((t*10|0)%3)===0){ p.fill('#e9e9e9'); p.rect(Math.round(GW/2-half*.5),y,1,1); p.rect(Math.round(GW/2+half*.5),y,1,1); }
+  }
+  if(scene.sign){ const cx=43, cy=HZ-3; for(let y=-4;y<=4;y++) for(let x=-4;x<=4;x++){ const d=Math.abs(x)+Math.abs(y); if(d<=4){ p.fill(d===4?INK:'#ffcc00'); p.rect(cx+x,cy+y,1,1);} } p.fill(INK); [[0,-2],[-1,-1],[0,-1],[1,-1],[0,0],[0,1],[1,1]].forEach(([x,y])=>p.rect(cx+x,cy+y,1,1)); p.fill('#3a3f47'); p.rect(cx,cy+5,1,6); }
+  if(scene.carAhead){ const near=Math.max(0,Math.min(1,1-(scene.gap-6)/84)); const w=Math.round(8+near*12), h=Math.round(4+near*5), cy=Math.round(HZ+1+near*7), cx=GW/2;
+    p.fill('#3a4a63'); p.rect(cx-w/2,cy,w,h); p.fill('#9fb6d4'); p.rect(cx-w/2+2,cy,w-4,Math.max(1,h/3|0)); p.fill(INK); p.rect(cx-w/2,cy+h-1,w,1);
+    const hz=(performance.now()/400|0)%2===0; p.fill(hz||scene.carLeaving?'#e0332f':'#a3262a'); p.rect(cx-w/2,cy+Math.floor(h/2),2,1); p.rect(cx+w/2-2,cy+Math.floor(h/2),2,1); }
+  if(scene.rain){ p.fill(night?'#9fb2d9':'#dfe8f5'); const r=mulberry((performance.now()/60)|0); const n=scene.rain*70; for(let i=0;i<n;i++){ const x=Math.floor(r()*GW), y=Math.floor(r()*(GH-3)); p.rect(x,y,1,1); p.rect(x-1,y+1,1,1); } }
+  if(scene.mud){ p.fill('rgba(90,60,30,0.75)'); const r=mulberry(3); for(let i=0;i<260;i++){ const x=Math.floor(r()*GW), y=Math.floor(r()*(GH-4)); p.rect(x,y,2,1); } }
+  if(car.wipers || (scene.mud===0 && car.washed && S.stepT<1.5 && L.id===4)){ const sp=car.wipers===2?7:4; const a=Math.PI*(.15+.7*(0.5+0.5*Math.sin(performance.now()/1000*sp))); p.fill(INK); for(let r=0;r<30;r++) p.rect(Math.round(GW/2-20+Math.cos(a)*r*1.3), Math.round(GH-2-Math.sin(a)*r*.8),2,1); }
+  // hood
+  for(let x=0;x<GW;x++){ const d=Math.abs(x+.5-GW/2)/(GW/2), top=GH-3+Math.floor(d*d*3); p.fill('#101317'); p.rect(x,top,1,GH-top); if(d<.9){ p.fill('#2b3139'); p.rect(x,top-1,1,1); } }
+  if(car.alarm && (performance.now()/300|0)%2===0){ p.fill('#e0332f'); p.rect(0,0,GW,2); p.rect(0,0,2,GH); p.rect(GW-2,0,2,GH); }
+  if(car.haz && (performance.now()/400|0)%2===0){ p.fill('#ffb259'); p.rect(2,GH-3,4,2); p.rect(GW-6,GH-3,4,2); }
+  if(car.signal==='L' && (performance.now()/400|0)%2===0){ p.fill('#3ccf7f'); p.rect(2,GH-3,4,2); }
+}
+// title scene (static, drawn once into its own canvas)
+function titleSketch(p){ p.setup=()=>{ const cv=p.createCanvas(GW,38); cv.parent('titleScene'); cv.elt.style.cssText='width:1280px;height:300px;image-rendering:pixelated;display:block'; p.pixelDensity(1); p.noSmooth(); p.noStroke(); p.noLoop(); };
+  p.draw=()=>{ const bg=mkBg(p,false,false); p.background('#7fc3ea'); p.image(bg,0,0); const hz=HZ;
+    for(let y=hz;y<38;y++){ const t=(y-hz)/(38-hz), half=3+t*GW*.55, z=1/(t+.08); p.fill(Math.floor(z*2.2)%2?'#6fae4e':'#62a044'); p.rect(0,y,GW,1); p.fill('#4b4f58'); p.rect(Math.round(GW/2-half),y,Math.round(half*2),1); const ew=Math.max(1,Math.round(1+t*1.5)); p.fill('#e9e9e9'); p.rect(Math.round(GW/2-half),y,ew,1); p.rect(Math.round(GW/2+half-ew),y,ew,1); if(Math.floor(z*3)%2===0){ p.fill('#f4d34a'); const w=Math.max(1,Math.round(1+t*1.6)); p.rect(Math.round(GW/2-w/2),y,w,1);} }
+    for(let x=0;x<GW;x++){ const d=Math.abs(x+.5-GW/2)/(GW/2), top=35+Math.floor(d*d*3); p.fill('#101317'); p.rect(x,top,1,38-top); } };
+}
+if(window.p5){ new p5(sketch); new p5(titleSketch); }
+else { (function loop(){ tick(); requestAnimationFrame(loop); })(); }
+
+/* ---------------- screens ---------------- */
+function soloMode(){ if(S.choice==='auto') return Math.random()<.5?'standard':'reach'; return S.choice; }
+document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{ if(c.disabled) return; S.choice=c.dataset.mode; document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===c)); sfx.tap(); });
+$('#enterBtn').onclick=()=>{
+  ac(); loopBeds();
+  S.name=($('#nameIn').value||'').trim().slice(0,20) || 'Player';
+  store.set('ng_name', S.name);
+  $('#ovTitle').classList.remove('on');
+  S.screen='practice'; S.results=[]; S.eyes=0; S.practiceReach=false;
+  startLesson(-1);
+  if(S.live) registerPlayer();
+  updateWait();
+};
+function beginCountdown(mode, how){
+  S.mode=mode; S.results=[]; S.eyes=0; S.press=null; holdTone(false);
+  $('#cdMode').textContent = mode==='reach'?'Limited hand reach':'Standard';
+  $('#cdHow').textContent = how || (S.choice==='auto'?'Picked for you':'Your choice');
+  $('#cdWho').textContent = S.live?'The presenter pressed Start':'Get ready';
+  $('#ovCount').classList.add('on'); S.screen='countdown'; S.countdown=10; $('#cdNum').textContent='10'; sfx.beep();
+  layoutReach();
+}
+function showResults(){
+  S.screen='results';
+  const tot=S.results.reduce((a,r)=>a+r.pts,0), tt=S.results.reduce((a,r)=>a+r.time,0), mis=S.results.reduce((a,r)=>a+r.mistakes,0);
+  $('#rsPts').textContent=tot+' PTS'; $('#rsTime').textContent=fmt(tt); $('#rsMis').textContent=mis; $('#rsEyes').textContent=Math.round(S.eyes)+' S';
+  $('#rsSub').textContent='Lesson complete · '+(S.mode==='reach'?'Limited hand reach':'Standard');
+  const tb=$('#rsRows'); tb.textContent='';
+  S.results.forEach(r=>{ const tr=document.createElement('tr'); [r.name,fmt(r.time),r.mistakes,r.pts].forEach((v,i)=>{ const td=document.createElement('td'); td.textContent=v; if(i===2&&r.mistakes) td.style.color='#a51d1d'; if(i===3) td.style.fontWeight='700'; tr.appendChild(td); }); tb.appendChild(tr); });
+  const res={ score:tot, time:Math.round(tt), mistakes:mis, eyes:Math.round(S.eyes), mode:S.mode };
+  if(S.live) pushFinal(res); else saveSolo(res);
+  renderBoard();
+  $('#closeBoardBtn').style.display='none';
+  $('#ovResults').classList.add('on');
+}
+$('#againBtn').onclick=()=>{ $('#ovResults').classList.remove('on'); $('#ovTitle').classList.add('on'); S.screen='title'; S.li=-1; refreshTitle(); };
+$('#closeBoardBtn').onclick=()=>{ $('#ovResults').classList.remove('on'); };
+
+/* solo best */
+function saveSolo(r){ let b=null; try{ b=JSON.parse(store.get('ng_best')||'null'); }catch(e){} if(!b || r.score>b.score) store.set('ng_best', JSON.stringify(r)); }
+function refreshTitle(){
+  const nm=store.get('ng_name'); if(nm && !$('#nameIn').value) $('#nameIn').value=nm;
+  if(S.live){
+    $('#chooseLbl').textContent='Choose how you\'ll drive (optional)'; $('#autoLbl').textContent='Let the game choose'; $('#autoSub').textContent='You\'ll find out when the lesson starts.';
+    $('#enterBtn').textContent='Enter the practice garage'; $('#titleFoot').textContent='Standard seats are first come, first served. The lesson starts when the presenter presses Start.';
+    $('#nameWrap').style.display='flex'; $('#soloBest').style.display='none';
+  } else {
+    $('#chooseLbl').textContent='Choose how you\'ll drive'; $('#autoLbl').textContent='Surprise me'; $('#autoSub').textContent='The game picks a mode for you.';
+    $('#enterBtn').textContent='Start with practice'; $('#titleFoot').textContent='Solo version · play any time · your best score stays on this laptop.';
+    $('#nameWrap').style.display='none';
+    let b=null; try{ b=JSON.parse(store.get('ng_best')||'null'); }catch(e){}
+    const sb=$('#soloBest'); if(b){ sb.style.display='block'; sb.textContent=''; const t=document.createElement('span'); t.textContent='Your best on this laptop: '; const v=document.createElement('b'); v.textContent=b.score+' · '+(b.mode==='reach'?'Limited reach':'Standard')+' · '+fmt(b.time); sb.append(t,v); } else sb.style.display='none';
+  }
+}
+
+/* ---------------- live (Claude) ---------------- */
+const LIVE = { db:null, user:null, room:null, uid:null, admin:false, state:{ phase:'lobby', epoch:1, seats:5, muteAll:false, assign:{} }, players:[], here:0, canWrite:true, myDoc:null, startedEpoch:0 };
+function myPlayers(){ return LIVE.players.filter(p=>p.epoch===LIVE.state.epoch); }
+function seatsTaken(){ return myPlayers().filter(p=>p.choice==='standard').sort((a,b)=>a.chosenAt-b.chosenAt).slice(0,LIVE.state.seats).length; }
+async function initLive(){
+  if(window.claude && window.claude.use){
+    const [db,user,room] = await Promise.all([claude.use('db'),claude.use('user'),claude.use('room')]);
+    if(!db){ refreshTitle(); return; }
+    LIVE.db=db; LIVE.user=user; LIVE.room=room; S.live=true;
+    if(user){ LIVE.uid=await user.id(); LIVE.admin=await user.canEdit(); }
+    return startLiveSubs();
+  }
+  if(FIREBASE_CONFIG){ try{ await initFirebase(); return; }catch(e){ console.warn('Firebase unavailable, solo mode', e); } }
+  S.live=false; refreshTitle();
+}
+function showPresenterControls(){
+  $('#presBtn').style.display='inline-block';
+  document.querySelectorAll('.presLink').forEach(b=>{ b.style.display='block'; b.onclick=openPresenter; });
+}
+function startLiveSubs(){
+  const db=LIVE.db, room=LIVE.room, user=LIVE.user;
+  if(LIVE.admin) showPresenterControls();
+  if(!LIVE.uid) $('#liveNote').textContent='You can play, but your score won\'t appear on the class board.';
+  const t=setTimeout(()=>{ if(!LIVE.gotState) $('#liveNote').textContent='Connecting to the class session…'; },10000);
+  db.doc('live/state').onSnapshot(s=>{ clearTimeout(t); LIVE.gotState=true; if(s.exists){ const d=s.data(); LIVE.state=Object.assign({ phase:'lobby', epoch:1, seats:5, muteAll:false, assign:{} }, d); } onState(); }, ()=>{});
+  db.collection('players').onSnapshot(s=>{ LIVE.players=s.docs.map(d=>Object.assign({id:d.id}, d.data())); renderSeats(); renderPresenter(); if(S.screen==='results' || $('#ovResults').classList.contains('on')) renderBoard(); updateWait(); }, ()=>{});
+  if(room){ room.onPeers(ch=>{ LIVE.here=ch.peers.filter(p=>p.kind==='viewer').length; updateWait(); renderPresenter(); }, ()=>{}); }
+  refreshTitle(); renderSeats();
+}
+function onState(){
+  const st=LIVE.state;
+  SND.forcedMute=!!st.muteAll; $('#soundBtn').disabled=!!st.muteAll; $('#musicBtn').disabled=!!st.muteAll;
+  if(st.muteAll){ $('#soundBtn').textContent='Muted by presenter'; holdTone(false); } else $('#soundBtn').textContent='Sound: '+(SND.sfx?'on':'off');
+  renderSeats(); renderPresenter(); updateWait();
+  // re-register for a new session
+  if(LIVE.myDoc && LIVE.myDoc.epoch!==st.epoch && (S.screen==='practice')) registerPlayer();
+  const round=st.round||0;
+  if(!LIVE.seenFirst){ LIVE.seenFirst=true; if(!(st.phase==='countdown' && Date.now()-(st.startedAt||0)<12000)) LIVE.startedRound=round; }
+  if(st.phase==='countdown' && round!==LIVE.startedRound){
+    LIVE.startedRound=round;
+    // bring everyone in, whatever screen they are on
+    ['#ovDone','#ovResults','#ovPresenter'].forEach(q=>$(q).classList.remove('on'));
+    if(S.screen==='title' || $('#ovTitle').classList.contains('on')){
+      S.name=($('#nameIn').value||'').trim().slice(0,20) || 'Player';
+      $('#ovTitle').classList.remove('on'); S.screen='practice'; startLesson(-1); registerPlayer();
+    }
+    const a=(st.assign||{})[LIVE.uid];
+    const mode = a || 'reach';
+    beginCountdown(mode, a ? (S.choice==='auto'?'Assigned at random':(S.choice===a?'Your choice':'Standard was full')) : 'Assigned');
+  }}
+async function registerPlayer(){
+  if(!LIVE.db || !LIVE.uid) return;
+  const doc={ name:S.name, choice:S.choice, chosenAt:Date.now(), epoch:LIVE.state.epoch, progress:0, done:false };
+  LIVE.myDoc=doc;
+  try{ await LIVE.db.doc('players/'+LIVE.uid).set(doc); }catch(e){ LIVE.canWrite=false; $('#liveNote').textContent='You can play, but your score won\'t appear on the class board.'; }
+}
+async function pushProgress(){
+  if(!S.live || !LIVE.uid || !LIVE.canWrite || !LIVE.myDoc) return;
+  const tot=S.results.reduce((a,r)=>a+r.pts,0);
+  LIVE.myDoc=Object.assign({},LIVE.myDoc,{ progress:S.results.length, score:tot, mode:S.mode, epoch:LIVE.state.epoch });
+  try{ await LIVE.db.doc('players/'+LIVE.uid).set(LIVE.myDoc); }catch(e){}
+}
+async function pushFinal(r){
+  if(!LIVE.uid || !LIVE.canWrite || !LIVE.myDoc) return;
+  LIVE.myDoc=Object.assign({},LIVE.myDoc,r,{ done:true, progress:6, epoch:LIVE.state.epoch });
+  try{ await LIVE.db.doc('players/'+LIVE.uid).set(LIVE.myDoc); }catch(e){}
+}
+function renderSeats(){
+  if(!S.live) return;
+  const left=Math.max(0, LIVE.state.seats - seatsTaken());
+  const tag=$('#seatTag'); tag.style.display='inline-block'; tag.textContent= left>0 ? `${left} of ${LIVE.state.seats} seats left` : 'Standard is full';
+  const sc=document.querySelector('.card[data-mode="standard"]');
+  const mine = LIVE.myDoc && LIVE.myDoc.choice==='standard';
+  sc.disabled = left<=0 && !mine;
+  if(sc.disabled && S.choice==='standard'){ S.choice='auto'; document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x.dataset.mode==='auto')); }
+}
+function updateWait(){
+  if(S.screen!=='practice') return;
+  const n = Math.max(LIVE.here, myPlayers().length);
+  if(S.live){
+    const ph=LIVE.state.phase;
+    $('#waitLbl').textContent = ph==='playing' ? 'Game in progress. You can join now.' : `Waiting for the presenter… ${n} ${n===1?'player':'players'} here`;
+    if(ph==='playing' && !$('#joinNow')){ const b=document.createElement('button'); b.id='joinNow'; b.type='button'; b.className='tbtn'; b.textContent='Join now'; b.onclick=()=>{ const left=LIVE.state.seats-seatsTaken(); beginCountdown(S.choice==='standard'&&left>0?'standard':(S.choice==='auto'&&left>0&&Math.random()<.3?'standard':'reach'),'Late join'); b.remove(); }; $('#top').insertBefore(b,$('#modeChip')); }
+    if(ph!=='playing' && $('#joinNow')) $('#joinNow').remove();
+  } else $('#waitLbl').textContent='Practice garage · start the lesson when you\'re ready';
+}
+function renderBoard(){
+  const list=$('#board'); list.textContent='';
+  if(!S.live){ $('#boardTitle').textContent='YOUR BEST'; $('#avgs').style.display='none';
+    let b=null; try{ b=JSON.parse(store.get('ng_best')||'null'); }catch(e){}
+    if(b){ const r=document.createElement('div'); r.className='row me'; const n=document.createElement('b'); n.style.flex='1'; n.textContent='Best on this laptop'; const m=document.createElement('span'); m.className='muted'; m.textContent=b.mode==='reach'?'Limited reach':'Standard'; const s=document.createElement('span'); s.className='px'; s.textContent=b.score; r.append(n,m,s); list.appendChild(r); }
+    const tip=document.createElement('div'); tip.className='muted'; tip.textContent='Try the other mode and compare.'; list.appendChild(tip); return; }
+  const done=myPlayers().filter(p=>p.done).sort((a,b)=>(b.score||0)-(a.score||0));
+  const avg=m=>{ const xs=done.filter(p=>p.mode===m); if(!xs.length) return '–'; return fmt(xs.reduce((a,p)=>a+(p.time||0),0)/xs.length); };
+  $('#avgS').textContent=avg('standard'); $('#avgR').textContent=avg('reach');
+  if(!done.length){ const e=document.createElement('div'); e.className='muted'; e.textContent='No finished players yet.'; list.appendChild(e); }
+  done.slice(0,20).forEach((p,i)=>{ const r=document.createElement('div'); r.className='row'+(p.id===LIVE.uid?' me':'');
+    const a=document.createElement('span'); a.className='px muted'; a.style.width='26px'; a.textContent=i+1;
+    const n=document.createElement('b'); n.style.flex='1'; n.style.fontSize='17px'; n.textContent=String(p.name||'Player').slice(0,20);
+    const m=document.createElement('span'); m.className='muted'; m.textContent=p.mode==='reach'?'Limited reach':'Standard';
+    const t=document.createElement('span'); t.className='muted'; t.textContent=fmt(p.time||0);
+    const s=document.createElement('span'); s.className='px'; s.style.width='56px'; s.style.textAlign='right'; s.textContent=p.score||0;
+    r.append(a,n,m,t,s); list.appendChild(r); });
+}
+
+/* presenter */
+/* ---------------- Firebase backend (GitHub Pages) ---------------- */
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+function isPresenterUser(u){ return !!(u && u.email && u.emailVerified && PRESENTERS.map(e=>e.toLowerCase()).includes(u.email.toLowerCase())); }
+async function initFirebase(){
+  const V='10.12.2', B='https://www.gstatic.com/firebasejs/'+V+'/';
+  await loadScript(B+'firebase-app-compat.js');
+  await Promise.all([loadScript(B+'firebase-auth-compat.js'), loadScript(B+'firebase-database-compat.js')]);
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth=firebase.auth(), fdb=firebase.database();
+  let u = await new Promise(r=>{ const off=auth.onAuthStateChanged(x=>{ off(); r(x); }); });
+  if(!u){ u=(await auth.signInAnonymously()).user; }
+  const snapOf=(id,v)=>({ id, exists:v!=null, data:()=>v, metadata:{fromCache:false} });
+  LIVE.db = {
+    doc(path){ const r=fdb.ref(path); return {
+      set:v=>r.set(JSON.parse(JSON.stringify(v))),
+      onSnapshot(fn,err){ const h=sn=>fn(snapOf(path.split('/').pop(), sn.val())); r.on('value',h,e=>err&&err(e)); return ()=>r.off('value',h); } }; },
+    collection(path){ const r=fdb.ref(path); return {
+      onSnapshot(fn,err){ const h=sn=>{ const v=sn.val()||{}; fn({ docs:Object.keys(v).map(k=>snapOf(k,v[k])) }); }; r.on('value',h,e=>err&&err(e)); return ()=>r.off('value',h); } }; },
+  };
+  LIVE.fb={ auth, fdb };
+  S.live=true;
+  setFbUser(u);
+  // people on the page now
+  fdb.ref('presence').on('value', sn=>{ LIVE.here=Object.keys(sn.val()||{}).length; updateWait(); renderPresenter(); });
+  const pb=$('#fbPresBtn'); pb.style.display='inline-block';
+  pb.onclick=async()=>{
+    try{
+      const res=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+      if(!isPresenterUser(res.user)){ toast('This account can\'t open the presenter panel.'); await auth.signOut(); const a=(await auth.signInAnonymously()).user; setFbUser(a); return; }
+      setFbUser(res.user); openPresenter();
+    }catch(e){ toast('Sign-in was cancelled or blocked.'); }
+  };
+  startLiveSubs();
+}
+function setFbUser(u){
+  const { fdb } = LIVE.fb;
+  if(LIVE.uid && LIVE.uid!==u.uid){ fdb.ref('presence/'+LIVE.uid).remove().catch(()=>{}); }
+  LIVE.uid=u.uid; LIVE.admin=isPresenterUser(u);
+  const pr=fdb.ref('presence/'+u.uid); pr.onDisconnect().remove(); pr.set(true).catch(()=>{});
+  if(LIVE.admin){ showPresenterControls(); $('#fbPresBtn').textContent='Presenter: signed in'; }
+  if(LIVE.myDoc) registerPlayer();
+}
+
+function openPresenter(){ $('#ovPresenter').classList.add('on'); renderPresenter(); }
+$('#presBtn').onclick=openPresenter;
+$('#presClose').onclick=()=>$('#ovPresenter').classList.remove('on');
+async function writeState(patch){
+  const next=Object.assign({},LIVE.state,patch);
+  try{ await LIVE.db.doc('live/state').set(next); $('#pStatus').textContent=''; }catch(e){ $('#pStatus').textContent='Could not save. Check that you have edit access.'; }
+}
+$('#seatMinus').onclick=()=>writeState({ seats:Math.max(0,LIVE.state.seats-1) });
+$('#seatPlus').onclick=()=>writeState({ seats:Math.min(99,LIVE.state.seats+1) });
+$('#muteAll').onclick=()=>writeState({ muteAll:!LIVE.state.muteAll });
+$('#showBoard').onclick=()=>{ $('#ovPresenter').classList.remove('on'); renderBoard(); $('#closeBoardBtn').style.display='block'; $('#ovResults').classList.add('on'); };
+$('#resetAll').onclick=()=>{ if($('#resetAll').dataset.c!=='1'){ $('#resetAll').dataset.c='1'; $('#resetAll').textContent='Press again to reset everything'; setTimeout(()=>{ $('#resetAll').dataset.c=''; $('#resetAll').textContent='Reset seats & scores (new session)'; },3000); return; }
+  $('#resetAll').dataset.c=''; $('#resetAll').textContent='Reset seats & scores (new session)'; writeState({ phase:'lobby', epoch:(LIVE.state.epoch||1)+1, assign:{} }); if(LIVE.fb) LIVE.fb.fdb.ref('players').remove().catch(()=>{}); };
+$('#startAll').onclick=()=>{
+  const ps=myPlayers(); const seats=LIVE.state.seats; const assign={};
+  const std=ps.filter(p=>p.choice==='standard').sort((a,b)=>a.chosenAt-b.chosenAt);
+  let left=seats;
+  std.forEach(p=>{ if(left>0){ assign[p.id]='standard'; left--; } else assign[p.id]='reach'; });
+  ps.filter(p=>p.choice==='reach').forEach(p=>assign[p.id]='reach');
+  const auto=ps.filter(p=>p.choice!=='standard'&&p.choice!=='reach').map(p=>p.id);
+  for(let i=auto.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [auto[i],auto[j]]=[auto[j],auto[i]]; }
+  auto.forEach(id=>{ if(left>0){ assign[id]='standard'; left--; } else assign[id]='reach'; });
+  writeState({ phase:'countdown', assign, startedAt:Date.now(), round:(LIVE.state.round||0)+1 });
+  setTimeout(()=>writeState({ phase:'playing' }), 11000);
+  $('#ovPresenter').classList.remove('on');
+};
+function renderPresenter(){
+  if(!LIVE.admin) return;
+  const ps=myPlayers(), st=LIVE.state;
+  $('#pHere').textContent=Math.max(LIVE.here, ps.length);
+  $('#pSeats').textContent=seatsTaken()+'/'+st.seats; $('#seatN').textContent=st.seats;
+  const und=ps.filter(p=>p.choice==='auto').length, open=Math.max(0,st.seats-seatsTaken());
+  $('#pExplain').textContent=`On Start, the ${und} undecided ${und===1?'player fills':'players fill'} the ${open} open Standard ${open===1?'seat':'seats'} at random. Everyone else drives with Limited hand reach.`;
+  $('#muteAll').textContent='Mute all players: '+(st.muteAll?'on':'off');
+  $('#startAll').textContent = st.phase==='lobby' ? 'Start for everyone · 10 s countdown' : 'Start again · 10 s countdown';
+  $('#pListT').textContent=`Players (${ps.length})`;
+  const list=$('#pList'); list.textContent='';
+  ps.sort((a,b)=>a.chosenAt-b.chosenAt).forEach(p=>{ const r=document.createElement('div'); r.className='row';
+    const n=document.createElement('b'); n.style.flex='1'; n.textContent=String(p.name||'Player').slice(0,20);
+    const c=document.createElement('span'); c.className='muted'; c.textContent=(st.assign&&st.assign[p.id]) ? (st.assign[p.id]==='reach'?'Limited reach':'Standard') : ({standard:'Wants Standard',reach:'Limited reach',auto:'Undecided'}[p.choice]||'Undecided');
+    const g=document.createElement('span'); g.className='px'; g.textContent=p.done?(p.score+' pts'):(p.progress?('L'+p.progress+'/6'):'');
+    r.append(n,c,g); list.appendChild(r); });
+}
+
+/* boot */
+resetCar(); S.screen='title'; L=PRACTICE; renderAll(); if(!window.claude) refreshTitle();
+initLive();
+window.__NG = { S, car, scene, LIVE, act, setBrake, startPress, endPress, beginCountdown, startLesson, step:()=>step(), moveScan, isReach };
+}
+</script>
+</body>
+</html>
