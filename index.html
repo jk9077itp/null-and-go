@@ -165,8 +165,8 @@ td:first-child,th:first-child{text-align:left}
   </div>
   <div id="pwrap">
     <div id="switchCol">
-      <button id="switchPad" type="button"><span class="fill"></span>Switch<small>press · hold</small></button>
-      <div class="swhelp"><b>Remote switch</b> on your driving lever. Scroll (or J) moves the yellow box. Press here (or K) to choose.</div>
+      <button id="switchPad" type="button"><span class="fill"></span>Switch<small>tap · hold</small></button>
+      <div class="swhelp"><b>Remote switch</b> on your driving lever. Scroll (or J) moves the yellow box. Tap here (or K) to choose.</div>
     </div>
     <div id="panel">
       <div id="lcol">
@@ -209,7 +209,7 @@ td:first-child,th:first-child{text-align:left}
           <button class="card" type="button" data-mode="auto"><b id="autoLbl">Let the game choose</b><span id="autoSub">You'll find out when the lesson starts.</span></button>
         </div>
         <div style="display:flex;align-items:center;gap:10px;font-size:15px"><b>Difficulty</b>
-          <button type="button" class="tbtn diffBtn" data-h="1" style="height:40px">Easy · show which button to press</button>
+          <button type="button" class="tbtn diffBtn" data-h="1" style="height:40px">Easy · show which button to use</button>
           <button type="button" class="tbtn diffBtn" data-h="0" style="height:40px">Hard · no hints, +20% points</button></div>
         <button class="cta" id="enterBtn" type="button">Enter the practice garage</button>
         <span class="muted" id="titleFoot">Standard seats are first come, first served. The lesson starts when the presenter presses Start.</span>
@@ -239,9 +239,9 @@ td:first-child,th:first-child{text-align:left}
           <li><span class="hnum">1</span> <b>Road.</b> What is happening outside: turns, rain, a stopped car.</li>
           <li><span class="hnum">2</span> <b>Your mission.</b> Read the dark bar first. It tells you what to do next. It blinks when there is a new mission.</li>
           <li><span class="hnum">3</span> <b>Message center.</b> What the car tells you back, like "Hazards on" or a red alarm.</li>
-          <li><span class="hnum">4</span> <b>Touchscreen buttons.</b> <b>Tap</b> = click once. <b>Hold</b> = press and keep holding until the blue bar fills. On Easy, the button to press has a blue outline and a yellow tag.</li>
+          <li><span class="hnum">4</span> <b>Touchscreen buttons.</b> <b>Tap</b> = click once. <b>Hold</b> = keep the mouse button down until the blue bar fills. On Easy, the button to use has a blue outline and a yellow tag.</li>
           <li><span class="hnum">5</span> <b>Brake.</b> Hold the <b>right mouse button</b> or the <b>Space bar</b>. Shifting gears needs the brake held.</li>
-          <li><span class="hnum" style="background:#ffcc00;color:#15181c">★</span> <b>Limited hand reach:</b> you can only click buttons near your hand. For the rest, <b>scroll</b> to move the yellow box and press the big <b>Switch</b> (or J and K).</li>
+          <li><span class="hnum" style="background:#ffcc00;color:#15181c">★</span> <b>Limited hand reach:</b> you can only click buttons near your hand. For the rest, <b>scroll</b> to move the yellow box and tap the big <b>Switch</b> (or J and K).</li>
           <li><span class="hnum" style="background:#1f9d55">✓</span> <b>Goal:</b> finish 6 short lessons quickly with few wrong presses.</li>
         </ol>
       </div>
@@ -449,17 +449,17 @@ function apply(type, id, val){
   switch(id){
     case 'alert':
       if(type==='hold'){ if(c.engine||c.ign) return {ok:false,msg:'Turn the ignition off before sleep.'}; c.asleep=true; c.awake=false; imc('AEVIT asleep','Zero battery draw while asleep.'); return {ok:true}; }
-      if(c.asleep||!c.awake){ c.asleep=false; c.awake=true; c.accepted=false; sfx.wake(); imc('WARNING','Only drive with AEVIT after professional training. Press ACCEPT.'); return {ok:true}; }
+      if(c.asleep||!c.awake){ c.asleep=false; c.awake=true; c.accepted=false; sfx.wake(); imc('WARNING','Only drive with AEVIT after professional training. Tap ACCEPT.'); return {ok:true}; }
       if(!c.accepted){ c.accepted=true; imc('Warning accepted','Ignition is ready.'); return {ok:true}; }
       if(c.ignWindow>0) return {ok:false,msg:'That would switch AEVIT off (able-body mode).'};
-      imc('Nothing to accept','ALERT also turns AEVIT off in the 5-second window after ignition.'); return {ok:true};
+      imc('Nothing to accept','Tapping ALERT in the 5-second window after ignition turns AEVIT off.'); return {ok:true};
     case 'ign':
       if(type==='hold'){ if(!c.ign) return {ok:false,msg:'The ignition is already off. Tap to turn it on.'}; c.ign=false; c.engine=false; c.ignWindow=0;
         if(c.speed<1 && c.gear==='P' && !c.brake && L.id===6){ c.shutdown=10; imc('Shutdown countdown','Keep hands off the inputs and brake.'); } else imc('Ignition off',''); return {ok:true}; }
       if(c.ign) return {ok:false,msg:'Tapping does nothing while it is on. Hold 1 s to turn it off.'};
       if(!c.awake||!c.accepted) return {ok:false,msg:'Wake the system and accept the warning first.'};
       c.ign=true; if(c.alarm){ c.alarm=false; c.fault=false; imc('Fault cleared','Hazards are still on.'); }
-      else if(L.id===1){ c.ignWindow=5; imc('Press ALERT to disable AEVIT','5-second window. Don\'t press it if you want AEVIT.'); }
+      else if(L.id===1){ c.ignWindow=5; imc('Tapping ALERT now disables AEVIT','5-second window. Don\'t tap it if you want AEVIT.'); }
       else imc('Ignition on','Hold START to start the engine.');
       return {ok:true};
     case 'start':
@@ -504,7 +504,7 @@ const LESSONS = [
    { chip:'Wake', say:'The system is asleep. Tap ALERT to wake it.', allow:A('alert'), done:c=>c.awake, tgt:'alert' },
    { chip:'Accept warning', say:'Read the warning, then tap ACCEPT (the same yellow button).', allow:A('alert'), done:c=>c.accepted, tgt:'alert' },
    { chip:'Ignition on', say:'Tap IGNITION to turn it on.', allow:A('ign','tap'), done:c=>c.ign, tgt:'ign' },
-   { chip:'Skip the disable window', say:'For 5 seconds, ALERT would switch AEVIT off. Don\'t press anything. Just wait.', allow:NONE, hint:'Wait! Pressing now could switch AEVIT off.', done:c=>c.ignWindow<=0, tgt:null },
+   { chip:'Skip the disable window', say:'For 5 seconds, ALERT would switch AEVIT off. Don\'t tap anything. Just wait.', allow:NONE, hint:'Wait! Tapping now could switch AEVIT off.', done:c=>c.ignWindow<=0, tgt:null },
    { chip:'Hold START', say:'Now hold START for 1–2 seconds, until the bar fills.', allow:A('start'), done:c=>c.engine, tgt:'start' } ] },
  { id:2, name:'Get moving', car:{ pbrake:true }, scene:{},
    steps:[
@@ -515,7 +515,7 @@ const LESSONS = [
  { id:3, name:'Signals & hazards', car:{ gear:'D', speed:20 }, scene:{ sign:true },
    steps:[
    { chip:'Signal left', say:'A left turn is coming. Tap ◀ LEFT to signal.', allow:A('sigL','tap'), done:c=>c.signal==='L', tgt:'sigL' },
-   { chip:'Watch auto-cancel', say:'Make the turn. Watch: the signal turns itself off.', allow:NONE, hint:'No need to press anything. Watch the signal.', done:c=>c.signal===null, tgt:null, exit:()=>{ scene.sign=false; } },
+   { chip:'Watch auto-cancel', say:'Make the turn. Watch: the signal turns itself off.', allow:NONE, hint:'No need to tap anything. Watch the signal.', done:c=>c.signal===null, tgt:null, exit:()=>{ scene.sign=false; } },
    { chip:'Brake to stop', say:'A car has stopped ahead! Hold the brake until you stop.', allow:NONE, hint:'Brake: right-click or Space.', enter:()=>{ scene.carAhead=true; scene.gap=90; S.tooClose=false; }, done:c=>c.speed<.5 && c.brake, tgt:'brake' },
    { chip:'Hold hazards', say:'Keep braking. Hold HAZARDS for 2 seconds to warn drivers behind you.', allow:A('haz'), done:c=>c.haz, tgt:'haz' },
    { chip:'Hazards off · go', say:'The car ahead moved on. Tap HAZARDS to turn them off, then let go of the brake.', allow:A('haz','tap'), enter:()=>{ scene.carLeaving=true; }, done:c=>!c.haz && c.speed>3, tgt:'haz' } ] },
@@ -527,7 +527,7 @@ const LESSONS = [
    { chip:'Wash', say:'Mud on the windshield! Hold WIPERS for 1 second to wash.', allow:A('wipers','hold'), hint:'Hold it. A tap changes the wiper speed.', enter:()=>{ scene.mud=1; car.washed=false; }, done:c=>c.washed, tgt:'wipers' } ] },
  { id:5, name:'Alarm', car:{ gear:'D', speed:22, lights:2 }, scene:{ night:true },
    steps:[
-   { chip:'Drive', say:'Night drive. Stay alert…', allow:NONE, hint:'Nothing to press yet.', timer:3, done:()=>false, tgt:null },
+   { chip:'Drive', say:'Night drive. Stay alert…', allow:NONE, hint:'Nothing to tap yet.', timer:3, done:()=>false, tgt:null },
    { chip:'Brake to stop', say:'THROTTLE FAULT! The hazards came on and the engine stopped. Hold the brake until you stop.', allow:NONE, hint:'Brake: right-click or Space.',
      enter:()=>{ car.alarm=true; car.fault=true; car.haz=true; car.engine=false; imc('THROTTLE FAULT','Engine stopped. Do not drive while the alarm is active.'); }, done:c=>c.speed<.5 && c.brake, tgt:'brake' },
    { chip:'Shift to P', say:'Keep braking and tap P.', allow:A('gear'), done:c=>c.gear==='P', tgt:'gear' },
@@ -549,9 +549,9 @@ const PRACTICE = { id:0, name:'Practice', car:{}, scene:{ garage:true }, practic
   steps:[
   { chip:'1 Brake', say:'101 · Card 1 of 4: Brake. Hold right-click or Space. Watch the BRAKE box turn red.', allow:NONE, hint:'Try the brake: right-click or Space.', done:()=>S.brakeHeld>.6, tgt:'brake' },
   { chip:'2 Tap', say:'Card 2 of 4: Tap vs. hold. Tap LIGHTS once.', allow:A('lights','tap'), done:c=>c.lights>=1, tgt:'lights' },
-  { chip:'2 Hold', say:'Now press and HOLD Park brake until the bar fills. A quick tap won\'t work.', allow:A('pbrake'), done:c=>c.pbrake, tgt:'pbrake' },
-  { chip:'3 Switch', say:'Card 3 of 4: Remote switch. Scroll (or J) to move the yellow box to HAZARDS. Then press and hold the SWITCH (or K).', allow:A('haz'), reach:true, done:c=>c.haz, tgt:'haz' },
-  { chip:'4 Free play', say:'Card 4 of 4: Free play. Press anything. The message center explains each button.', free:true, done:()=>false, tgt:null } ] };
+  { chip:'2 Hold', say:'Now HOLD Park brake: keep the mouse button down until the bar fills. A quick tap won\'t work.', allow:A('pbrake'), done:c=>c.pbrake, tgt:'pbrake' },
+  { chip:'3 Switch', say:'Card 3 of 4: Remote switch. Scroll (or J) to move the yellow box to HAZARDS. Then HOLD the SWITCH (or K) until the bar fills.', allow:A('haz'), reach:true, done:c=>c.haz, tgt:'haz' },
+  { chip:'4 Free play', say:'Card 4 of 4: Free play. Tap or hold anything. The message center explains each button.', free:true, done:()=>false, tgt:null } ] };
 
 /* ---------------- game state ---------------- */
 const S = { choice:null, hints: store.get('ng_hints')!=='0', helpSeen:false, screen:'title', mode:'standard', live:false, li:-1, si:0, lessonT:0, stepT:0, mistakes:0, eyes:0, results:[], brakeHeld:0,
@@ -798,7 +798,7 @@ function calloutFor(st){
   const say=st.say, holdStep=/\bhold\b/i.test(say.split('.').slice(-2).join('.')) || /^Hold|Now hold|Keep the brake held/i.test(say);
   if(st.tgt==='brake'){ if(car.brake) return { el:$('#brakeG'), t:'Keep holding ✓' }; return { el:$('#brakeG'), t:'HOLD right-click or Space' }; }
   if(st.tgt==='gear'){ const m=say.match(/tap ([PRND])\b/i); const g=m?m[1].toUpperCase():'D'; const el=document.querySelector(`.g[data-g="${g}"]`);
-    if(isReach() && FAR.gear) return { el, t:'Scroll here, then press SWITCH' };
+    if(isReach() && FAR.gear) return { el, t:'Scroll here, then TAP SWITCH' };
     return { el, t: car.brake ? 'TAP '+g : 'Brake first, then TAP '+g }; }
   const el=K(st.tgt); if(!el) return null;
   const ms=HOLD_MS[st.tgt];
@@ -811,7 +811,7 @@ function calloutFor(st){
   if(st.tgt==='pbrake') wantHold=/hold/i.test(say);
   let t = wantHold ? `HOLD ${ms/1000} s` : 'TAP';
   if(st.tgt==='lights' && L.id===4 && car.lights<2) t='TAP ('+(2-car.lights)+'×)';
-  if(isReach() && FAR[st.tgt]) t='Scroll here, then '+(wantHold?'HOLD':'press')+' SWITCH';
+  if(isReach() && FAR[st.tgt]) t='Scroll here, then '+(wantHold?'HOLD':'TAP')+' SWITCH';
   return { el, t };
 }
 function renderCallout(){
@@ -872,7 +872,7 @@ function tick(){
     if(c.signal){ c.sigT-=dt; sigSnd-=dt; if(sigSnd<=0){ sigSnd=.4; ((now/400|0)%2?sfx.tick:sfx.tock)(); } if(c.sigT<=0){ c.signal=null; imc('Signal cancelled','It turned off by itself.'); } }
     else if(c.haz){ sigSnd-=dt; if(sigSnd<=0){ sigSnd=.4; ((now/400|0)%2?sfx.tick:sfx.tock)(); } }
     if(c.alarm){ alarmSnd-=dt; if(alarmSnd<=0){ alarmSnd=.9; sfx.alarm(); } }
-    if(c.ignWindow>0){ c.ignWindow-=dt; $('#imcS').textContent='Closes in '+Math.max(0,Math.ceil(c.ignWindow))+' s. Don\'t press it.'; if(c.ignWindow<=0) imc('Disable window closed','Driving with AEVIT controls.'); }
+    if(c.ignWindow>0){ c.ignWindow-=dt; $('#imcS').textContent='Closes in '+Math.max(0,Math.ceil(c.ignWindow))+' s. Don\'t tap it.'; if(c.ignWindow<=0) imc('Disable window closed','Driving with AEVIT controls.'); }
     if(c.shutdown>0 && !c.ign){ c.shutdown-=dt; $('#imcM').textContent='Shutdown countdown 0:'+String(Math.max(0,Math.ceil(c.shutdown))).padStart(2,'0'); }
     if(S.overPanel && c.speed>.5 && S.screen==='lesson') S.eyes+=dt;
     const st=step(); if(st && st.timer && S.stepT>=st.timer){ advance(); }
