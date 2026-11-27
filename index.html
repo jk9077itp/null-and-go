@@ -85,7 +85,7 @@ button,input{font-family:inherit}
 .cards{display:flex;gap:14px}
 .card{flex:1;text-align:left;padding:14px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#fff;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:var(--ink)}
 .card.sel{border:4px solid var(--blue);box-shadow:4px 4px 0 var(--blue)}
-.card[disabled]{opacity:.45;cursor:not-allowed}
+.card.full .tag{background:#fde8e8!important;color:#a51d1d!important}
 .card b{font-size:19px}.card span{font-size:14px;color:#4a525c;line-height:1.4}
 .tag{align-self:flex-start;padding:2px 8px;background:var(--yel);border:2px solid var(--ink);font-size:13px;font-weight:700;color:var(--ink)!important}
 .cta{height:56px;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:var(--blue);color:#fff;font-size:20px;font-weight:700;cursor:pointer;width:100%}
@@ -99,7 +99,8 @@ button,input{font-family:inherit}
 #ovResults,#ovPresenter{background:#eef1f4;padding:36px 56px;gap:36px}
 table{border-collapse:collapse;width:100%}
 td,th{padding:7px 14px;text-align:right;border-bottom:2px solid #eef1f4;font-size:16px}
-td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#4a525c}
+td:first-child,th:first-child{text-align:left}
+#ovPresenter td:nth-child(-n+4),#ovPresenter th:nth-child(-n+4){text-align:left}th{font-size:13px;color:#4a525c}
 .row{display:flex;align-items:center;gap:12px;padding:7px 14px;background:#fff;border:2px solid var(--ink)}
 .row.me{background:#dbe6ff}
 .muted{color:#4a525c;font-size:14px}
@@ -228,11 +229,11 @@ td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#4a525c}
 
   <!-- presenter -->
   <div class="ov" id="ovPresenter" style="flex-direction:column;gap:20px">
-    <div style="display:flex;align-items:center;gap:14px"><span class="px" style="font-size:36px;font-weight:700">PRESENTER PANEL</span><span style="padding:5px 12px;background:#15181c;color:#fff;font-size:14px;font-weight:700">Only you see this</span><span style="flex:1"></span><button class="tbtn" id="presClose" type="button">Back to game</button></div>
+    <div style="display:flex;align-items:center;gap:14px"><span class="px" style="font-size:36px;font-weight:700">PRESENTER PANEL</span><span style="padding:5px 12px;background:#15181c;color:#fff;font-size:14px;font-weight:700">Only you see this</span><span style="flex:1"></span><span class="muted" id="pPhase"></span><button class="tbtn" id="presClose" type="button">Preview the game</button></div>
     <div style="flex:1;display:flex;gap:32px;min-height:0">
       <div style="width:480px;display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;gap:14px">
-          <div class="box" style="flex:1"><div class="px" id="pHere" style="font-size:42px;line-height:1">0</div><div class="muted">people on the page now</div></div>
+          <div class="box" style="flex:1"><div class="px" id="pHere" style="font-size:42px;line-height:1">0</div><div class="muted">people on the page now (with you)</div></div>
           <div class="box" style="flex:1"><div class="px" id="pSeats" style="font-size:42px;line-height:1">0/5</div><div class="muted">Standard seats taken</div></div>
         </div>
         <div class="box" style="display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700">Standard seats<span style="flex:1"></span><button class="tbtn" id="seatMinus" type="button" aria-label="Fewer seats" style="width:44px;height:44px;font-size:20px">–</button><span class="px" id="seatN" style="font-size:24px;width:44px;text-align:center">5</span><button class="tbtn" id="seatPlus" type="button" aria-label="More seats" style="width:44px;height:44px;font-size:20px">+</button></div>
@@ -242,12 +243,21 @@ td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#4a525c}
           <button class="tbtn" id="showBoard" type="button" style="flex:1;height:46px">Show class board</button>
           <button class="tbtn" id="muteAll" type="button" style="flex:1;height:46px">Mute all players: off</button>
         </div>
+        <button class="tbtn" id="endAll" type="button" style="height:46px;background:#15181c;color:#fff">End game now · show everyone's results</button>
+        <button class="tbtn" id="toGarage" type="button" style="height:46px">Send everyone back to the practice garage</button>
         <button class="tbtn" id="resetAll" type="button" style="height:46px;border-color:#a51d1d;color:#a51d1d">Reset seats &amp; scores (new session)</button>
         <span class="muted" id="pStatus"></span>
       </div>
-      <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-height:0">
-        <span style="font-size:17px;font-weight:700" id="pListT">Players</span>
-        <div id="pList" style="display:flex;flex-direction:column;gap:6px;overflow:auto"></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-height:0">
+        <div style="display:flex;gap:12px">
+          <div class="box" style="flex:1;padding:10px 14px"><div class="muted">Finished</div><div class="px" id="pDone" style="font-size:24px">0</div></div>
+          <div class="box" style="flex:1;padding:10px 14px"><div class="muted">Standard average</div><div class="px" id="pAvgS" style="font-size:24px">–</div></div>
+          <div class="box" style="flex:1;padding:10px 14px;background:#fff2cc"><div class="muted">Limited reach average</div><div class="px" id="pAvgR" style="font-size:24px">–</div></div>
+        </div>
+        <span style="font-size:17px;font-weight:700" id="pListT">Players · live status &amp; scores</span>
+        <div class="box" style="padding:0;flex:1;min-height:0;overflow:auto">
+          <table><thead><tr><th style="width:36px">#</th><th>Name</th><th>Mode</th><th>Status</th><th>Time</th><th>Score</th></tr></thead><tbody id="pList"></tbody></table>
+        </div>
       </div>
     </div>
   </div>
@@ -490,6 +500,7 @@ function startLesson(i){
   S.si=0; S.lessonT=0; S.stepT=0; S.mistakes=0; S.feedback=null; S.press=null;
   imc(car.asleep?'Asleep':'AEVIT ready', car.asleep?'Tap ALERT to wake.':'');
   if(L.id===5) imc('AEVIT ready','Headlights on.');
+  if(i>=0 && S.live) pushStatus({ status:'lesson', lesson:i+1, mode:S.mode, score:S.results.reduce((a,r)=>a+r.pts,0), done:false });
   enterStep();
   renderTop(); renderAll();
 }
@@ -638,7 +649,7 @@ function renderTop(){
   const dots=document.querySelectorAll('#dots span');
   dots.forEach((d,i)=>{ d.style.background = i<S.li ? 'var(--grn)' : i===S.li ? 'var(--blue)' : '#d5dae0'; });
   const mc=$('#modeChip');
-  if(practice){ mc.textContent='Practice · nothing counts'; mc.style.background='#2b3139'; mc.style.color='#fff'; }
+  if(practice){ mc.textContent='Practice · nothing counts'; mc.style.background='#2b3139'; mc.style.color='#fff'; renderSeatChip(); }
   else { mc.textContent = S.mode==='reach'?'Limited hand reach':'Standard'; mc.style.background = S.mode==='reach'?'#fff2cc':'#eef1f4'; mc.style.color=INK; }
   $('#timeLbl').style.display=practice?'none':'inline'; $('#scoreLbl').style.display=practice?'none':'inline';
 }
@@ -806,7 +817,7 @@ else { (function loop(){ tick(); requestAnimationFrame(loop); })(); }
 
 /* ---------------- screens ---------------- */
 function soloMode(){ if(S.choice==='auto') return Math.random()<.5?'standard':'reach'; return S.choice; }
-document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{ if(c.disabled) return; S.choice=c.dataset.mode; document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===c)); sfx.tap(); });
+document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{ S.choice=c.dataset.mode; if(S.live) renderSeats(); document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===c)); sfx.tap(); });
 $('#enterBtn').onclick=()=>{
   ac(); loopBeds();
   S.name=($('#nameIn').value||'').trim().slice(0,20) || 'Player';
@@ -822,14 +833,15 @@ function beginCountdown(mode, how){
   $('#cdMode').textContent = mode==='reach'?'Limited hand reach':'Standard';
   $('#cdHow').textContent = how || (S.choice==='auto'?'Picked for you':'Your choice');
   $('#cdWho').textContent = S.live?'The presenter pressed Start':'Get ready';
+  if(S.live) pushStatus({ status:'countdown', mode, lesson:0, done:false, score:0 });
   $('#ovCount').classList.add('on'); S.screen='countdown'; S.countdown=10; $('#cdNum').textContent='10'; sfx.beep();
   layoutReach();
 }
-function showResults(){
+function showResults(early){
   S.screen='results';
   const tot=S.results.reduce((a,r)=>a+r.pts,0), tt=S.results.reduce((a,r)=>a+r.time,0), mis=S.results.reduce((a,r)=>a+r.mistakes,0);
   $('#rsPts').textContent=tot+' PTS'; $('#rsTime').textContent=fmt(tt); $('#rsMis').textContent=mis; $('#rsEyes').textContent=Math.round(S.eyes)+' S';
-  $('#rsSub').textContent='Lesson complete · '+(S.mode==='reach'?'Limited hand reach':'Standard');
+  $('#rsSub').textContent=(early?`Time's up · ${S.results.length} of 6 lessons · `:'Lesson complete · ')+(S.mode==='reach'?'Limited hand reach':'Standard');
   const tb=$('#rsRows'); tb.textContent='';
   S.results.forEach(r=>{ const tr=document.createElement('tr'); [r.name,fmt(r.time),r.mistakes,r.pts].forEach((v,i)=>{ const td=document.createElement('td'); td.textContent=v; if(i===2&&r.mistakes) td.style.color='#a51d1d'; if(i===3) td.style.fontWeight='700'; tr.appendChild(td); }); tb.appendChild(tr); });
   const res={ score:tot, time:Math.round(tt), mistakes:mis, eyes:Math.round(S.eyes), mode:S.mode };
@@ -861,7 +873,19 @@ function refreshTitle(){
 /* ---------------- live (Claude) ---------------- */
 const LIVE = { db:null, user:null, room:null, uid:null, admin:false, state:{ phase:'lobby', epoch:1, seats:5, muteAll:false, assign:{} }, players:[], here:0, canWrite:true, myDoc:null, startedEpoch:0 };
 function myPlayers(){ return LIVE.players.filter(p=>p.epoch===LIVE.state.epoch); }
-function seatsTaken(){ return myPlayers().filter(p=>p.choice==='standard').sort((a,b)=>a.chosenAt-b.chosenAt).slice(0,LIVE.state.seats).length; }
+function stdQueue(){ return myPlayers().filter(p=>p.choice==='standard').sort((a,b)=>(a.chosenAt||0)-(b.chosenAt||0)); }
+function seatsTaken(exclude){ return stdQueue().filter(p=>p.id!==exclude).slice(0,LIVE.state.seats).length; }
+function mySeat(){ const q=stdQueue(); const i=q.findIndex(p=>p.id===LIVE.uid); return i<0 ? null : { pos:i+1, ok:i<LIVE.state.seats }; }
+/* the same rule everywhere: Standard choosers in order of arrival get the seats; leftover seats go to undecided players at random */
+function computeAssign(){
+  const ps=myPlayers(), seats=LIVE.state.seats, assign={}; let left=seats;
+  stdQueue().forEach(p=>{ if(left>0){ assign[p.id]='standard'; left--; } else assign[p.id]='reach'; });
+  ps.filter(p=>p.choice==='reach').forEach(p=>assign[p.id]='reach');
+  const auto=ps.filter(p=>p.choice!=='standard'&&p.choice!=='reach').map(p=>p.id);
+  for(let i=auto.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [auto[i],auto[j]]=[auto[j],auto[i]]; }
+  auto.forEach(id=>{ if(left>0){ assign[id]='standard'; left--; } else assign[id]='reach'; });
+  return assign;
+}
 async function initLive(){
   if(window.claude && window.claude.use){
     const [db,user,room] = await Promise.all([claude.use('db'),claude.use('user'),claude.use('room')]);
@@ -894,8 +918,20 @@ function onState(){
   renderSeats(); renderPresenter(); updateWait();
   // re-register for a new session
   if(LIVE.myDoc && LIVE.myDoc.epoch!==st.epoch && (S.screen==='practice')) registerPlayer();
-  const round=st.round||0;
-  if(!LIVE.seenFirst){ LIVE.seenFirst=true; if(!(st.phase==='countdown' && Date.now()-(st.startedAt||0)<12000)) LIVE.startedRound=round; }
+  const round=st.round||0, gRound=st.garageRound||0;
+  if(!LIVE.seenFirst){ LIVE.seenFirst=true; LIVE.garageSeen=gRound; if(!(st.phase==='countdown' && Date.now()-(st.startedAt||0)<12000)) LIVE.startedRound=round; }
+  const eRound=st.endRound||0; if(LIVE.endSeen===undefined) LIVE.endSeen=eRound;
+  if(LIVE.admin){ LIVE.startedRound=round; LIVE.garageSeen=gRound; LIVE.endSeen=eRound; return; }
+  if(eRound!==LIVE.endSeen){ LIVE.endSeen=eRound;
+    if(['lesson','countdown','done'].includes(S.screen)){ ['#ovDone','#ovCount'].forEach(q=>$(q).classList.remove('on')); holdTone(false); S.press=null; car.brake=false; toast('The presenter ended the game.'); showResults(true); } }
+  if(gRound!==LIVE.garageSeen){
+    LIVE.garageSeen=gRound;
+    if(S.screen!=='title' && !$('#ovTitle').classList.contains('on')){
+      ['#ovDone','#ovResults','#ovCount'].forEach(q=>$(q).classList.remove('on'));
+      S.screen='practice'; S.results=[]; S.eyes=0; startLesson(-1); toast('The presenter sent everyone back to the garage.'); pushStatus({ status:'garage', lesson:0, done:false, score:0 });
+      updateWait();
+    }
+  }
   if(st.phase==='countdown' && round!==LIVE.startedRound){
     LIVE.startedRound=round;
     // bring everyone in, whatever screen they are on
@@ -904,35 +940,55 @@ function onState(){
       S.name=($('#nameIn').value||'').trim().slice(0,20) || 'Player';
       $('#ovTitle').classList.remove('on'); S.screen='practice'; startLesson(-1); registerPlayer();
     }
-    const a=(st.assign||{})[LIVE.uid];
-    const mode = a || 'reach';
+    let a=(st.assign||{})[LIVE.uid];
+    if(!a){ const me=mySeat(); a = (S.choice==='standard' && (!me || me.ok) && (me || seatsTaken(LIVE.uid)<st.seats)) ? 'standard' : 'reach'; }
+    const mode = a;
     beginCountdown(mode, a ? (S.choice==='auto'?'Assigned at random':(S.choice===a?'Your choice':'Standard was full')) : 'Assigned');
   }}
+async function pushStatus(patch){
+  if(!S.live || !LIVE.uid || !LIVE.canWrite || !LIVE.myDoc || LIVE.admin) return;
+  LIVE.myDoc=Object.assign({},LIVE.myDoc,patch,{ epoch:LIVE.state.epoch, at:Date.now() });
+  try{ await LIVE.db.doc('players/'+LIVE.uid).set(LIVE.myDoc); }catch(e){}
+}
 async function registerPlayer(){
-  if(!LIVE.db || !LIVE.uid) return;
-  const doc={ name:S.name, choice:S.choice, chosenAt:Date.now(), epoch:LIVE.state.epoch, progress:0, done:false };
+  if(!LIVE.db || !LIVE.uid || LIVE.admin) return;
+  const prev=LIVE.players.find(p=>p.id===LIVE.uid && p.epoch===LIVE.state.epoch);
+  const chosenAt = prev && prev.choice===S.choice && prev.chosenAt ? prev.chosenAt : Date.now();
+  const doc={ name:S.name, choice:S.choice, chosenAt, epoch:LIVE.state.epoch, progress:0, done:false, status:'garage', lesson:0, score:0, time:0 };
   LIVE.myDoc=doc;
   try{ await LIVE.db.doc('players/'+LIVE.uid).set(doc); }catch(e){ LIVE.canWrite=false; $('#liveNote').textContent='You can play, but your score won\'t appear on the class board.'; }
 }
 async function pushProgress(){
-  if(!S.live || !LIVE.uid || !LIVE.canWrite || !LIVE.myDoc) return;
+  if(!S.live || !LIVE.uid || !LIVE.canWrite || !LIVE.myDoc || LIVE.admin) return;
   const tot=S.results.reduce((a,r)=>a+r.pts,0);
-  LIVE.myDoc=Object.assign({},LIVE.myDoc,{ progress:S.results.length, score:tot, mode:S.mode, epoch:LIVE.state.epoch });
+  LIVE.myDoc=Object.assign({},LIVE.myDoc,{ progress:S.results.length, score:tot, mode:S.mode, time:Math.round(S.results.reduce((a,r)=>a+r.time,0)), epoch:LIVE.state.epoch });
   try{ await LIVE.db.doc('players/'+LIVE.uid).set(LIVE.myDoc); }catch(e){}
 }
 async function pushFinal(r){
-  if(!LIVE.uid || !LIVE.canWrite || !LIVE.myDoc) return;
-  LIVE.myDoc=Object.assign({},LIVE.myDoc,r,{ done:true, progress:6, epoch:LIVE.state.epoch });
+  if(!LIVE.uid || !LIVE.canWrite || !LIVE.myDoc || LIVE.admin) return;
+  LIVE.myDoc=Object.assign({},LIVE.myDoc,r,{ done:true, progress:6, status:'done', epoch:LIVE.state.epoch });
   try{ await LIVE.db.doc('players/'+LIVE.uid).set(LIVE.myDoc); }catch(e){}
 }
 function renderSeats(){
   if(!S.live) return;
-  const left=Math.max(0, LIVE.state.seats - seatsTaken());
+  const left=Math.max(0, LIVE.state.seats - seatsTaken(LIVE.uid));
   const tag=$('#seatTag'); tag.style.display='inline-block'; tag.textContent= left>0 ? `${left} of ${LIVE.state.seats} seats left` : 'Standard is full';
   const sc=document.querySelector('.card[data-mode="standard"]');
-  const mine = LIVE.myDoc && LIVE.myDoc.choice==='standard';
-  sc.disabled = left<=0 && !mine;
-  if(sc.disabled && S.choice==='standard'){ S.choice='auto'; document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x.dataset.mode==='auto')); }
+  sc.classList.toggle('full', left<=0);
+  sc.setAttribute('aria-disabled', left<=0 ? 'true':'false');
+  $('#liveNote').textContent = (left<=0 && S.choice==='standard' && S.screen==='title') ? 'Standard is full right now. If a seat opens, you will get it; otherwise you will drive with Limited hand reach.' : '';
+  renderSeatChip();
+}
+function renderSeatChip(){
+  if(!S.live || S.screen!=='practice' || LIVE.admin) return;
+  const mc=$('#modeChip'); let t, bg='#2b3139', col='#fff';
+  if(S.choice==='standard'){ const me=mySeat();
+    if(!me) t='Saving your Standard seat…';
+    else if(me.ok){ t=`Standard seat #${me.pos} of ${LIVE.state.seats} ✓`; bg='#1f9d55'; }
+    else { t=`Standard is full · you'll drive Limited reach`; bg='#ffcc00'; col='#15181c'; } }
+  else if(S.choice==='reach'){ t='You chose Limited hand reach'; bg='#ffcc00'; col='#15181c'; }
+  else t='Mode assigned at Start';
+  mc.textContent=t; mc.style.background=bg; mc.style.color=col;
 }
 function updateWait(){
   if(S.screen!=='practice') return;
@@ -1020,35 +1076,39 @@ $('#muteAll').onclick=()=>writeState({ muteAll:!LIVE.state.muteAll });
 $('#showBoard').onclick=()=>{ $('#ovPresenter').classList.remove('on'); renderBoard(); $('#closeBoardBtn').style.display='block'; $('#ovResults').classList.add('on'); };
 $('#resetAll').onclick=()=>{ if($('#resetAll').dataset.c!=='1'){ $('#resetAll').dataset.c='1'; $('#resetAll').textContent='Press again to reset everything'; setTimeout(()=>{ $('#resetAll').dataset.c=''; $('#resetAll').textContent='Reset seats & scores (new session)'; },3000); return; }
   $('#resetAll').dataset.c=''; $('#resetAll').textContent='Reset seats & scores (new session)'; writeState({ phase:'lobby', epoch:(LIVE.state.epoch||1)+1, assign:{} }); if(LIVE.fb) LIVE.fb.fdb.ref('players').remove().catch(()=>{}); };
+$('#endAll').onclick=()=>writeState({ phase:'ended', endRound:(LIVE.state.endRound||0)+1 });
+$('#toGarage').onclick=()=>writeState({ phase:'lobby', garageRound:(LIVE.state.garageRound||0)+1 });
 $('#startAll').onclick=()=>{
-  const ps=myPlayers(); const seats=LIVE.state.seats; const assign={};
-  const std=ps.filter(p=>p.choice==='standard').sort((a,b)=>a.chosenAt-b.chosenAt);
-  let left=seats;
-  std.forEach(p=>{ if(left>0){ assign[p.id]='standard'; left--; } else assign[p.id]='reach'; });
-  ps.filter(p=>p.choice==='reach').forEach(p=>assign[p.id]='reach');
-  const auto=ps.filter(p=>p.choice!=='standard'&&p.choice!=='reach').map(p=>p.id);
-  for(let i=auto.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [auto[i],auto[j]]=[auto[j],auto[i]]; }
-  auto.forEach(id=>{ if(left>0){ assign[id]='standard'; left--; } else assign[id]='reach'; });
+  const assign=computeAssign();
   writeState({ phase:'countdown', assign, startedAt:Date.now(), round:(LIVE.state.round||0)+1 });
   setTimeout(()=>writeState({ phase:'playing' }), 11000);
-  $('#ovPresenter').classList.remove('on');
 };
 function renderPresenter(){
   if(!LIVE.admin) return;
   const ps=myPlayers(), st=LIVE.state;
   $('#pHere').textContent=Math.max(LIVE.here, ps.length);
   $('#pSeats').textContent=seatsTaken()+'/'+st.seats; $('#seatN').textContent=st.seats;
-  const und=ps.filter(p=>p.choice==='auto').length, open=Math.max(0,st.seats-seatsTaken());
-  $('#pExplain').textContent=`On Start, the ${und} undecided ${und===1?'player fills':'players fill'} the ${open} open Standard ${open===1?'seat':'seats'} at random. Everyone else drives with Limited hand reach.`;
+  const und=ps.filter(p=>p.choice!=='standard'&&p.choice!=='reach').length, waiting=Math.max(0,stdQueue().length-st.seats), open=Math.max(0,st.seats-seatsTaken());
+  $('#pExplain').textContent=`${stdQueue().length} chose Standard (first ${st.seats} get it${waiting?`, ${waiting} over the limit`:''}). On Start, the ${und} undecided ${und===1?'player fills':'players fill'} the ${open} open ${open===1?'seat':'seats'} at random. Everyone else drives with Limited hand reach.`;
   $('#muteAll').textContent='Mute all players: '+(st.muteAll?'on':'off');
   $('#startAll').textContent = st.phase==='lobby' ? 'Start for everyone · 10 s countdown' : 'Start again · 10 s countdown';
-  $('#pListT').textContent=`Players (${ps.length})`;
+  $('#pPhase').textContent = st.phase==='lobby' ? 'Waiting in the garage' : st.phase==='countdown' ? 'Countdown…' : st.phase==='ended' ? 'Game ended' : 'Game in progress';
+  const done=ps.filter(p=>p.done);
+  $('#pDone').textContent=done.length+'/'+ps.length;
+  const avg=m=>{ const xs=done.filter(p=>p.mode===m); return xs.length? fmt(xs.reduce((a,p)=>a+(p.time||0),0)/xs.length) : '–'; };
+  $('#pAvgS').textContent=avg('standard'); $('#pAvgR').textContent=avg('reach');
+  const rank=p=> p.done ? 100000+(p.score||0) : (p.status==='lesson' ? (p.lesson||0)*1000+(p.score||0) : 0);
   const list=$('#pList'); list.textContent='';
-  ps.sort((a,b)=>a.chosenAt-b.chosenAt).forEach(p=>{ const r=document.createElement('div'); r.className='row';
-    const n=document.createElement('b'); n.style.flex='1'; n.textContent=String(p.name||'Player').slice(0,20);
-    const c=document.createElement('span'); c.className='muted'; c.textContent=(st.assign&&st.assign[p.id]) ? (st.assign[p.id]==='reach'?'Limited reach':'Standard') : ({standard:'Wants Standard',reach:'Limited reach',auto:'Undecided'}[p.choice]||'Undecided');
-    const g=document.createElement('span'); g.className='px'; g.textContent=p.done?(p.score+' pts'):(p.progress?('L'+p.progress+'/6'):'');
-    r.append(n,c,g); list.appendChild(r); });
+  if(!ps.length){ const tr=document.createElement('tr'); const td=document.createElement('td'); td.colSpan=6; td.className='muted'; td.style.textAlign='left'; td.textContent='No players yet. Share the link and ask people to enter the practice garage.'; tr.appendChild(td); list.appendChild(tr); return; }
+  ps.slice().sort((a,b)=>rank(b)-rank(a)).forEach((p,i)=>{
+    const tr=document.createElement('tr'); if(p.done) tr.style.background='#f1faf4';
+    const mode = p.mode || (st.assign&&st.assign[p.id]) || ({standard:'wants-standard',reach:'reach',auto:'auto'}[p.choice]||'auto');
+    const modeTxt = {standard:'Standard', reach:'Limited reach', 'wants-standard':'Wants Standard', auto:'Undecided'}[mode]||'–';
+    const stTxt = p.done ? 'Finished' : p.status==='lesson' ? ('Lesson '+(p.lesson||1)+' of 6') : p.status==='countdown' ? 'Countdown' : 'In the garage';
+    const cells=[p.done? String(i+1) : '·', String(p.name||'Player').slice(0,20), modeTxt, stTxt, p.time? fmt(p.time):'–', String(p.score||0)];
+    cells.forEach((v,j)=>{ const td=document.createElement('td'); td.textContent=v; if(j===1) td.style.fontWeight='700'; if(j===3 && !p.done && p.status==='lesson') td.style.color='#2f6bff'; if(j===5){ td.className='px'; } tr.appendChild(td); });
+    list.appendChild(tr); });
+
 }
 
 /* boot */
