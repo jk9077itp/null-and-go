@@ -1065,6 +1065,7 @@ function onState(){
   if(!LIVE.seenFirst){ LIVE.seenFirst=true; LIVE.garageSeen=gRound; if(!(st.phase==='countdown' && Date.now()-(st.startedAt||0)<12000)) LIVE.startedRound=round; }
   const eRound=st.endRound||0; if(LIVE.endSeen===undefined) LIVE.endSeen=eRound;
   if(LIVE.admin){ LIVE.startedRound=round; LIVE.garageSeen=gRound; LIVE.endSeen=eRound;
+    if(st.phase==='playing' && !roundActive(st) && !LIVE.staleFix){ LIVE.staleFix=true; writeState({ phase:'ended' }).finally(()=>LIVE.staleFix=false); }
     if(st.phase==='countdown' && LIVE.phaseTimerRound!==round){ LIVE.phaseTimerRound=round;
       setTimeout(()=>{ if(LIVE.state.phase==='countdown' && (LIVE.state.round||0)===round) writeState({ phase:'playing' }); }, Math.max(0, 11000-(Date.now()-(st.startedAt||0)))); }
     return; }
@@ -1080,7 +1081,7 @@ function onState(){
       updateWait();
     }
   }
-  if(st.phase==='countdown' && round!==LIVE.startedRound){
+  if(st.phase==='countdown' && round!==LIVE.startedRound && roundActive(st)){
     LIVE.startedRound=round;
     if(S.screen==='title' || $('#ovTitle').classList.contains('on')){ showRegBanner('The game has started! Register to join: type your name, choose how you\'ll drive, then Confirm.'); return; }
     LIVE.myRound=round; S.endIn=0; $('#endLbl').style.display='none';
@@ -1091,10 +1092,12 @@ function onState(){
     beginCountdown(mode, a ? (S.choice==='auto'?'Assigned at random':(S.choice===a?'Your choice':'Standard was full')) : 'Assigned');
   }
   autoJoin();}
+const ROUND_MAX_MS = 8*60*1000;
+function roundActive(st){ return (st.round||0)>0 && (st.phase==='playing'||st.phase==='countdown') && Date.now()-(st.startedAt||0) < ROUND_MAX_MS; }
 function autoJoin(){
   if(!S.live || LIVE.admin || S.screen!=='practice') return;
   const st=LIVE.state, round=st.round||0;
-  if(round>0 && (st.phase==='playing'||st.phase==='countdown') && (LIVE.myRound||0)!==round){
+  if(roundActive(st) && (LIVE.myRound||0)!==round){
     LIVE.startedRound=round; LIVE.myRound=round;
     let a=(st.assign||{})[LIVE.uid];
     if(!a){ const me=mySeat(); a=(S.choice==='standard' && (me ? me.ok : seatsTaken(LIVE.uid)<st.seats)) ? 'standard' : 'reach'; }
@@ -1155,7 +1158,7 @@ function updateWait(){
   const n = myPlayers().length;
   if(S.live){
     const ph=LIVE.state.phase;
-    $('#waitLbl').textContent = ph==='playing' ? 'Game in progress. Joining…' : `Registered · waiting for the presenter… ${n} ${n===1?'player':'players'} registered`;
+    $('#waitLbl').textContent = (ph==='playing' && roundActive(LIVE.state)) ? 'Game in progress. Joining…' : `Registered · waiting for the presenter… ${n} ${n===1?'player':'players'} registered`;
     if($('#joinNow')) $('#joinNow').remove();
   } else $('#waitLbl').textContent='Practice garage · start the lesson when you\'re ready';
 }
