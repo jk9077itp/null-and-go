@@ -20,26 +20,34 @@ button,input{font-family:inherit}
 .px{font-family:'Silkscreen',monospace}
 #fit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:1280px;height:800px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transform-origin:center center;flex:none}
-#top{display:flex;align-items:center;gap:16px;padding:10px 24px;border-bottom:4px solid var(--ink);background:#fff;height:56px}
+#top{display:flex;align-items:center;gap:10px;padding:10px 18px;white-space:nowrap;border-bottom:4px solid var(--ink);background:#fff;height:56px}
 #top.wait{background:var(--ink);color:#fff}
 .logo{font-family:'Silkscreen';font-size:20px;font-weight:700;white-space:nowrap}
 #dots{display:flex;gap:4px}#dots span{width:22px;height:12px;border:2px solid var(--ink);background:#d5dae0}
 #top.wait #dots{display:none}
 .chip{padding:4px 10px;border:2px solid var(--ink);font-size:14px;font-weight:700;background:#eef1f4;white-space:nowrap;color:var(--ink)}
-.tbtn{height:34px;padding:0 10px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tbtn{height:34px;padding:0 8px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+#instr .tbtn{border-color:#4a525c;background:#2b3139;color:#fff}
+#top.wait #helpBtn{background:#ffcc00;color:#15181c;border-color:#ffcc00}
 #top.wait .tbtn{border-color:#4a525c;background:#2b3139;color:#fff}
 .tbtn:focus-visible,.k:focus-visible,.cta:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #scene{height:256px;flex:none;background:#7fc3ea;position:relative}
 #scene canvas{width:1280px!important;height:256px!important;image-rendering:pixelated;display:block}
 #titleScene canvas{width:1280px!important;height:300px!important;image-rendering:pixelated;display:block}
-#instr{display:flex;align-items:center;gap:16px;padding:12px 28px;min-height:104px;background:#fff}
-#say{font-size:21px;font-weight:700;line-height:1.25}
+#instr{display:flex;align-items:center;gap:16px;padding:12px 28px;min-height:112px;background:#15181c;color:#fff;border-top:4px solid #ffcc00}
+#say{font-size:25px;font-weight:700;line-height:1.25;color:#fff}
+#say mark{background:#ffcc00;color:#15181c;padding:0 6px;font-weight:700}
+#instr.pulse{animation:pulse .32s ease-in-out 0s 6 alternate}
+#instr.pulse #say{animation:saypop .32s ease-in-out 0s 6 alternate}
+@keyframes pulse{from{background:#15181c}to{background:#2f6bff}}
+@keyframes saypop{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#instr.pulse,#instr.pulse #say{animation:none}}
 #chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
-.st{padding:4px 10px;border:2px solid #c9d2de;background:#eef1f4;color:#4a525c;font-size:14px;font-weight:700;white-space:nowrap}
-.st.done{background:#e3f3ea;color:var(--grn);border-color:var(--grn)}
-.st.cur{background:var(--blue);color:#fff;border-color:var(--ink)}
+.st{padding:4px 10px;border:2px solid #4a525c;background:#2b3139;color:#c9d0d8;font-size:14px;font-weight:700;white-space:nowrap}
+.st.done{background:#173d29;color:#7fe0a6;border-color:#2f8a57}
+.st.cur{background:var(--blue);color:#fff;border-color:#fff}
 .fb{padding:4px 10px;border:2px solid;font-size:14px;font-weight:700}
-.fb.ok{background:#e3f3ea;color:var(--grn);border-color:var(--grn)}.fb.no{background:#fde8e8;color:#a51d1d;border-color:#a51d1d}
+.fb.ok{background:#e3f3ea;color:var(--grn);border-color:var(--grn)}.fb.no{background:#fde8e8;color:#a51d1d;border-color:#fff}
 #pwrap{flex:1;display:flex;gap:16px;padding:0 30px 24px;background:#fff;min-height:0}
 #switchCol{width:150px;display:none;flex-direction:column;gap:10px}
 #switchCol.on{display:flex}
@@ -49,9 +57,13 @@ button,input{font-family:inherit}
 .swhelp{font-size:13px;line-height:1.35;color:#4a525c}
 #panel{position:relative;flex:1;display:flex;gap:16px;padding:16px;background:var(--panel);border:4px solid var(--ink);box-shadow:6px 6px 0 #0b0d10}
 #lcol{width:230px;display:flex;flex-direction:column;gap:14px}
-#imc{flex:1.3;background:#fff;border:3px solid var(--ink);padding:10px 12px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+#imc{flex:1.3;background:#fff;border:4px solid var(--ink);padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow:hidden;box-shadow:4px 4px 0 #0b0d10}
+#imc.flash{animation:imcflash 1.2s ease-out}
+@keyframes imcflash{0%{background:#ffcc00}100%{background:#fff}}
+@media (prefers-reduced-motion:reduce){#imc.flash{animation:none}}
 #imc.red{background:var(--red);color:#fff}
-#imc .h{font-size:14px;font-weight:700;opacity:.75}#imc .m{font-size:18px;font-weight:700;line-height:1.2}#imc .s{font-size:14px;line-height:1.3;opacity:.9}
+#imc .h{font:700 13px 'Silkscreen',monospace;letter-spacing:.5px;padding:2px 6px;background:#15181c;color:#fff;align-self:flex-start}#imc .m{font-size:22px;font-weight:700;line-height:1.15}#imc .s{font-size:16px;line-height:1.3}
+#imc.red .h{background:#fff;color:#e0332f}
 #grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:14px}
 .k{position:relative;width:100%;height:100%;border:3px solid var(--ink);border-radius:0;background:var(--key);box-shadow:4px 4px 0 var(--ink);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:4px;touch-action:none}
 .k b{font-size:20px;line-height:1.1}.k small{font-size:14px;font-weight:700;color:#3d444d;line-height:1.15;text-align:center}
@@ -104,6 +116,13 @@ td:first-child,th:first-child{text-align:left}
 .row{display:flex;align-items:center;gap:12px;padding:7px 14px;background:#fff;border:2px solid var(--ink)}
 .row.me{background:#dbe6ff}
 .muted{color:#4a525c;font-size:14px}
+#callout{position:absolute;z-index:3;pointer-events:none;display:none;transform:translate(-50%,0);flex-direction:column;align-items:center}
+#callout .cb{background:#ffcc00;color:#15181c;border:3px solid #15181c;box-shadow:4px 4px 0 #15181c;padding:5px 12px;font:700 17px/1.15 'Atkinson Hyperlegible',sans-serif;white-space:nowrap;text-align:center}
+#callout .ca{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:12px solid #15181c;margin-bottom:-1px}
+#callout.bob{animation:bob .8s ease-in-out infinite alternate}
+@keyframes bob{from{margin-top:0}to{margin-top:6px}}
+@media (prefers-reduced-motion:reduce){#callout.bob{animation:none}}
+.hnum{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:#2f6bff;color:#fff;font:700 13px 'Silkscreen',monospace;flex:none;vertical-align:middle}
 #toast{position:absolute;left:50%;top:270px;transform:translateX(-50%);padding:10px 18px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;border:3px solid var(--yel);display:none;z-index:4;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.k.pressed{transform:none}}
 </style>
@@ -113,14 +132,16 @@ td:first-child,th:first-child{text-align:left}
   <div id="top">
     <span class="logo">NULL &amp; GO</span>
     <div id="dots"></div>
-    <span id="lessonLbl" style="font-size:15px;color:#4a525c;white-space:nowrap"></span>
+    <span id="lessonLbl" style="font-size:14px;color:#4a525c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
     <span id="waitLbl" style="font-size:15px;white-space:nowrap;display:none"></span>
     <span style="flex:1"></span>
     <span id="modeChip" class="chip">Standard</span>
     <span id="endLbl" class="px" style="display:none;font-size:15px;padding:4px 10px;background:#e0332f;color:#fff;border:2px solid #15181c;white-space:nowrap">ENDS IN 10</span>
-    <span id="timeLbl" class="px" style="font-size:15px">TIME 0:00</span>
-    <span id="scoreLbl" class="px" style="font-size:15px">SCORE 0</span>
-    <button id="musicBtn" class="tbtn" type="button">Music: off</button>
+    <span id="timeLbl" class="px" style="font-size:14px;white-space:nowrap">TIME 0:00</span>
+    <span id="scoreLbl" class="px" style="font-size:14px;white-space:nowrap">SCORE 0</span>
+    <button id="helpBtn" class="tbtn" type="button" style="background:#ffcc00;color:#15181c;border-color:#15181c">? How to play</button>
+    <button id="hintBtn" class="tbtn" type="button">Hints: on · Easy</button>
+    <button id="musicBtn" class="tbtn" type="button" aria-label="Music">Music: off</button>
     <button id="soundBtn" class="tbtn" type="button">Sound: on</button>
     <button id="presBtn" class="tbtn" type="button" style="display:none">Presenter</button>
   </div>
@@ -140,7 +161,7 @@ td:first-child,th:first-child{text-align:left}
     </div>
     <div id="panel">
       <div id="lcol">
-        <div id="imc"><span class="h">Message center</span><span class="m" id="imcM">AEVIT ready</span><span class="s" id="imcS"></span></div>
+        <div id="imc"><span class="h">MESSAGE CENTER</span><span class="m" id="imcM">AEVIT ready</span><span class="s" id="imcS"></span></div>
         <div style="flex:1"><button class="k" id="alertK" data-id="alert" type="button"><b>Alert / Accept</b><small>tap accept · hold 2 s sleep</small><span class="bar"></span></button></div>
       </div>
       <div id="grid"></div>
@@ -153,6 +174,7 @@ td:first-child,th:first-child{text-align:left}
     </div>
   </div>
   <div id="toast"></div>
+  <div id="callout"><div class="ca"></div><div class="cb" id="calloutT">TAP</div></div>
 
   <!-- title -->
   <div class="ov on" id="ovTitle">
@@ -175,11 +197,45 @@ td:first-child,th:first-child{text-align:left}
           <button class="card" type="button" data-mode="reach"><b>Limited hand reach</b><span>Only part of the screen is in reach. Use a remote switch for the rest.</span></button>
           <button class="card sel" type="button" data-mode="auto"><b id="autoLbl">Let the game choose</b><span id="autoSub">You'll find out when the lesson starts.</span></button>
         </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:15px"><b>Difficulty</b>
+          <button type="button" class="tbtn diffBtn" data-h="1" style="height:40px">Easy · show which button to press</button>
+          <button type="button" class="tbtn diffBtn" data-h="0" style="height:40px">Hard · no hints, +20% points</button></div>
         <button class="cta" id="enterBtn" type="button">Enter the practice garage</button>
         <span class="muted" id="titleFoot">Standard seats are first come, first served. The lesson starts when the presenter presses Start.</span>
       </div>
     </div>
   <div style="display:flex;align-items:center;gap:16px;padding:12px 56px;background:#15181c;color:#fff;font-size:15px;flex:none"><span>A class presentation by <b>Matan Benjo, Jisoo Kim &amp; Alejandra Ramirez</b></span><span style="flex:1"></span><button type="button" id="fbPresBtn" class="tbtn" style="display:none;border-color:#4a525c;background:#2b3139;color:#fff">Presenter sign-in</button><a href="https://docs.google.com/presentation/d/199L2Jp9sbogc_YrfBiZuCVq_6jrCiq4Cq9unLZFtmiI/edit?usp=sharing" target="_blank" rel="noopener" style="color:#ffcc00;font-weight:700">View our slides ↗</a></div>
+  </div>
+
+  <!-- how to play -->
+  <div class="ov dim-ov" id="ovHelp" style="z-index:8">
+    <div class="modal" style="width:1120px;align-items:stretch;text-align:left;padding:26px 30px;gap:14px">
+      <div style="display:flex;align-items:center;gap:12px"><span class="px" style="font-size:28px">HOW TO PLAY</span><span class="muted" style="font-size:16px">You are a new driver learning the AEVIT 2.0 touchscreen.</span></div>
+      <div style="display:flex;gap:24px">
+        <div style="width:430px;flex:none;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700">
+          <div style="height:62px;background:#7fc3ea;border:3px solid #15181c;display:flex;align-items:center;padding-left:10px;gap:8px"><span class="hnum">1</span>Road</div>
+          <div style="height:44px;background:#15181c;color:#fff;border:3px solid #15181c;display:flex;align-items:center;padding-left:10px;gap:8px;border-top:4px solid #ffcc00"><span class="hnum">2</span>Your mission</div>
+          <div style="height:170px;background:#1c2026;border:3px solid #15181c;padding:8px;display:flex;gap:6px">
+            <div style="width:96px;display:flex;flex-direction:column;gap:6px"><div style="flex:1;background:#fff;display:flex;align-items:center;justify-content:center;gap:4px;text-align:center"><span class="hnum">3</span>Message</div><div style="flex:1;background:#ffcc00;display:flex;align-items:center;justify-content:center">Alert</div></div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:5px">
+              <div style="background:#eef1f4"></div><div style="background:#eef1f4"></div><div style="background:#eef1f4"></div><div style="background:#eef1f4"></div>
+              <div style="background:#eef1f4;outline:3px solid #2f6bff;display:flex;align-items:center;justify-content:center"><span class="hnum">4</span></div><div style="background:#eef1f4"></div><div style="background:#eef1f4"></div><div style="background:#eef1f4"></div>
+              <div style="background:#eef1f4;grid-column:span 2"></div><div style="background:#eef1f4"></div><div style="background:#eef1f4"></div></div>
+            <div style="width:62px;display:flex;flex-direction:column;gap:6px"><div style="flex:1;background:#262b33;color:#fff;display:flex;align-items:center;justify-content:center">mph</div><div style="flex:1;background:#b8212a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span class="hnum">5</span>Brake</div></div>
+          </div>
+        </div>
+        <ol style="margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:16px;line-height:1.4">
+          <li><span class="hnum">1</span> <b>Road.</b> What is happening outside: turns, rain, a stopped car.</li>
+          <li><span class="hnum">2</span> <b>Your mission.</b> Read the dark bar first. It tells you what to do next. It blinks when there is a new mission.</li>
+          <li><span class="hnum">3</span> <b>Message center.</b> What the car tells you back, like "Hazards on" or a red alarm.</li>
+          <li><span class="hnum">4</span> <b>Touchscreen buttons.</b> <b>Tap</b> = click once. <b>Hold</b> = press and keep holding until the blue bar fills. On Easy, the button to press has a blue outline and a yellow tag.</li>
+          <li><span class="hnum">5</span> <b>Brake.</b> Hold the <b>right mouse button</b> or the <b>Space bar</b>. Shifting gears needs the brake held.</li>
+          <li><span class="hnum" style="background:#ffcc00;color:#15181c">★</span> <b>Limited hand reach:</b> you can only click buttons near your hand. For the rest, <b>scroll</b> to move the yellow box and press the big <b>Switch</b> (or J and K).</li>
+          <li><span class="hnum" style="background:#1f9d55">✓</span> <b>Goal:</b> finish 6 short lessons quickly with few wrong presses.</li>
+        </ol>
+      </div>
+      <button class="cta" id="helpClose" type="button" style="align-self:flex-end;width:320px">Got it</button>
+    </div>
   </div>
 
   <!-- countdown -->
@@ -199,6 +255,7 @@ td:first-child,th:first-child{text-align:left}
       <span class="px" id="dnTitle" style="font-size:28px">LESSON 1 DONE</span>
       <span class="px" id="dnPts" style="font-size:60px;color:#2f6bff;line-height:1">120</span>
       <span id="dnSub" class="muted" style="font-size:16px"></span>
+      <div id="dnNext" style="width:100%;padding:12px 14px;background:#15181c;color:#fff;text-align:left;font-size:16px;line-height:1.4"></div>
     </div>
   </div>
 
@@ -486,11 +543,11 @@ const PRACTICE = { id:0, name:'Practice', car:{}, scene:{ garage:true }, practic
   { chip:'4 Free play', say:'Card 4 of 4: Free play. Press anything. The message center explains each button.', free:true, done:()=>false, tgt:null } ] };
 
 /* ---------------- game state ---------------- */
-const S = { screen:'title', mode:'standard', choice:'auto', live:false, li:-1, si:0, lessonT:0, stepT:0, mistakes:0, eyes:0, results:[], brakeHeld:0,
+const S = { hints: store.get('ng_hints')!=='0', helpSeen:false, screen:'title', mode:'standard', choice:'auto', live:false, li:-1, si:0, lessonT:0, stepT:0, mistakes:0, eyes:0, results:[], brakeHeld:0,
   feedback:null, fbT:0, press:null, scan:0, overPanel:false, practiceReach:false, name:'', countdown:0, doneT:0 };
 let L = PRACTICE;
 
-function imc(m, s, red){ $('#imcM').textContent=m; $('#imcS').textContent=s||''; }
+function imc(m, s, red){ const ch = $('#imcM').textContent!==m; $('#imcM').textContent=m; $('#imcS').textContent=s||''; if(ch){ const b=$('#imc'); b.classList.remove('flash'); void b.offsetWidth; if(!car.alarm) b.classList.add('flash'); } }
 function toast(t){ const el=$('#toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',1800); }
 function feedback(ok, msg){ S.feedback=[ok,msg]; S.fbT=3; renderChips(); }
 
@@ -517,12 +574,16 @@ function advance(){
 }
 function finishLesson(){
   const secs=S.lessonT, pts=Math.max(30, Math.round(150 - S.mistakes*12 - Math.max(0, secs-35)));
-  S.results.push({ name:L.name, time:secs, mistakes:S.mistakes, pts });
+  const fpts = S.hints ? pts : Math.round(pts*1.2);
+  S.results.push({ name:L.name, time:secs, mistakes:S.mistakes, pts:fpts, hard:!S.hints });
   sfx.win();
   $('#dnTitle').textContent='LESSON '+L.id+' DONE';
-  $('#dnPts').textContent='+'+pts;
+  $('#dnPts').textContent='+'+(S.hints?pts:Math.round(pts*1.2));
   $('#dnSub').textContent=fmt(secs)+' · '+S.mistakes+(S.mistakes===1?' mistake':' mistakes');
-  $('#ovDone').classList.add('on'); S.screen='done'; S.doneT=2.2;
+  const NEXT={1:'Get moving: hold the brake, shift to D, release the park brake.',2:'Signals & hazards: signal a turn, then warn others with hazards.',3:'Night & rain: turn on headlights and use the wipers.',4:'Alarm: a fault! Stop safely and restart the system.',5:'Park & shut down: park, turn off, and put AEVIT to sleep.'};
+  const nx=NEXT[L.id]; $('#dnNext').style.display=nx?'block':'none'; $('#dnNext').textContent= nx ? 'Next up · Lesson '+(L.id+1)+' · '+nx : '';
+  $('#callout').style.display='none';
+  $('#ovDone').classList.add('on'); S.screen='done'; S.doneT=nx?3.6:2.2;
   pushProgress();
 }
 function nextAfterDone(){
@@ -655,7 +716,11 @@ function renderTop(){
   $('#timeLbl').style.display=practice?'none':'inline'; $('#scoreLbl').style.display=practice?'none':'inline';
 }
 function renderChips(){
-  const st=step(); $('#say').textContent = st ? st.say : '';
+  const st=step(); const say=$('#say'); const txt = st ? st.say : '';
+  if(say.dataset.t!==txt){ say.dataset.t=txt; say.textContent='';
+    // highlight button names (words in capitals) so the action stands out
+    txt.split(/(◀ LEFT|PARK BRAKE|[A-Z]{2,}(?:\/[A-Z]+)?|\bD\b|\bP\b)/).forEach((part,i)=>{ if(!part) return; if(i%2 && !['AEVIT','OK'].includes(part)){ const m=document.createElement('mark'); m.textContent=part; say.appendChild(m); } else say.appendChild(document.createTextNode(part)); });
+    const ins=$('#instr'); ins.classList.remove('pulse'); void ins.offsetWidth; ins.classList.add('pulse'); }
   const ch=$('#chips'); ch.textContent='';
   L.steps.forEach((s,i)=>{ const e=document.createElement('span'); e.className='st'+(i<S.si?' done':i===S.si?' cur':''); e.textContent=(i<S.si?'✓ ':'')+s.chip; ch.appendChild(e); });
   if(S.feedback){ const f=document.createElement('span'); f.className='fb '+(S.feedback[0]?'ok':'no'); f.textContent=S.feedback[1]; ch.appendChild(f); }
@@ -694,7 +759,7 @@ function renderAll(){
   document.querySelectorAll('.k').forEach(k=>{
     const id=k.dataset.id;
     k.querySelector('small').textContent=subTxt(id);
-    k.classList.toggle('tgt', !!st && st.tgt===id && S.screen!=='title');
+    k.classList.toggle('tgt', S.hints && !!st && st.tgt===id && S.screen!=='title');
     k.classList.toggle('dim', id==='horn'||id==='cruise');
     let bg = id==='alert' ? 'var(--yel)' : 'var(--key)';
     if(id==='lights' && car.lights) bg='#fff1b8';
@@ -706,14 +771,54 @@ function renderAll(){
     if(id==='ign' && car.ign) bg='#c9f0d8';
     k.style.background=bg;
   });
-  $('#gear').classList.toggle('tgt', !!st && st.tgt==='gear');
+  $('#gear').classList.toggle('tgt', S.hints && !!st && st.tgt==='gear');
   document.querySelectorAll('.g').forEach(g=>g.classList.toggle('on', g.dataset.g===car.gear));
   $('#spd').textContent=Math.round(car.speed);
   $('#brakeG').classList.toggle('on', car.brake); $('#brk').textContent=car.brake?'On':'Off';
-  $('#brakeG').style.outline = st && st.tgt==='brake' && !car.brake ? '4px solid var(--blue)' : 'none';
+  $('#brakeG').style.outline = S.hints && st && st.tgt==='brake' && !car.brake ? '4px solid var(--blue)' : 'none';
   $('#imc').classList.toggle('red', car.alarm);
+  renderCallout();
   if(!S.live || S.screen!=='practice') $('#scoreLbl').textContent='SCORE '+S.results.reduce((a,r)=>a+r.pts,0);
 }
+function calloutFor(st){
+  if(!st || !st.tgt || (S.screen!=='lesson' && S.screen!=='practice')) return null;
+  const say=st.say, holdStep=/\bhold\b/i.test(say.split('.').slice(-2).join('.')) || /^Hold|Now hold|Keep the brake held/i.test(say);
+  if(st.tgt==='brake'){ if(car.brake) return { el:$('#brakeG'), t:'Keep holding ✓' }; return { el:$('#brakeG'), t:'HOLD right-click or Space' }; }
+  if(st.tgt==='gear'){ const m=say.match(/tap ([PRND])\b/i); const g=m?m[1].toUpperCase():'D'; const el=document.querySelector(`.g[data-g="${g}"]`);
+    if(isReach() && FAR.gear) return { el, t:'Scroll here, then press SWITCH' };
+    return { el, t: car.brake ? 'TAP '+g : 'Brake first, then TAP '+g }; }
+  const el=K(st.tgt); if(!el) return null;
+  const ms=HOLD_MS[st.tgt];
+  let wantHold = ms && /hold/i.test(say) && !/tap [A-Z]/.test(say.replace(/tap (ALERT|ACCEPT) to wake/i,''));
+  if(st.tgt==='haz' && /Tap HAZARDS/.test(say)) wantHold=false;
+  if(st.tgt==='wipers') wantHold=/Hold WIPERS/.test(say);
+  if(st.tgt==='alert') wantHold=/hold ALERT/i.test(say);
+  if(st.tgt==='ign') wantHold=/hold IGNITION/i.test(say);
+  if(st.tgt==='start') wantHold=true;
+  if(st.tgt==='pbrake') wantHold=/hold/i.test(say);
+  let t = wantHold ? `HOLD ${ms/1000} s` : 'TAP';
+  if(st.tgt==='lights' && L.id===4 && car.lights<2) t='TAP ('+(2-car.lights)+'×)';
+  if(isReach() && FAR[st.tgt]) t='Scroll here, then '+(wantHold?'HOLD':'press')+' SWITCH';
+  return { el, t };
+}
+function renderCallout(){
+  const co=$('#callout'), c= (S.hints || S.screen==='practice') ? calloutFor(step()) : null;
+  if(!c || !c.el || S.press){ co.style.display='none'; return; }
+  const r=c.el.getBoundingClientRect(), sr=stageEl.getBoundingClientRect();
+  const x=(r.left+r.width/2-sr.left)/scale, y=(r.bottom-sr.top)/scale - 22;
+  co.style.display='flex'; const w=co.offsetWidth||200; co.style.left=Math.min(1280-w/2-8,Math.max(w/2+8,x))+'px'; co.style.top=Math.min(740,y)+'px'; co.style.display='flex';
+  if($('#calloutT').textContent!==c.t) $('#calloutT').textContent=c.t;
+  co.classList.add('bob');
+}
+function setHints(on){ S.hints=on; store.set('ng_hints', on?'1':'0');
+  $('#hintBtn').textContent = on ? 'Hints: on · Easy' : 'Hints: off · Hard';
+  document.querySelectorAll('.diffBtn').forEach(b=>{ const sel=(b.dataset.h==='1')===on; b.style.background=sel?'#15181c':'#fff'; b.style.color=sel?'#fff':'#15181c'; });
+  renderAll(); }
+$('#hintBtn').onclick=()=>setHints(!S.hints);
+document.querySelectorAll('.diffBtn').forEach(b=>b.onclick=()=>setHints(b.dataset.h==='1'));
+function openHelp(){ $('#ovHelp').classList.add('on'); }
+$('#helpBtn').onclick=openHelp;
+$('#helpClose').onclick=()=>{ $('#ovHelp').classList.remove('on'); S.helpSeen=true; };
 function renderPress(){
   document.querySelectorAll('.k').forEach(k=>{ k.classList.remove('pressed'); k.querySelectorAll('.bar i').forEach(i=>i.classList.remove('f')); });
   $('#switchPad .fill').style.height='0';
@@ -735,7 +840,7 @@ function tick(){
   if(S.endIn>0){ const prev=Math.ceil(S.endIn); S.endIn-=dt; const n=Math.max(0,Math.ceil(S.endIn)); $('#endLbl').textContent='ENDS IN '+n; if(n!==prev && n<=5 && n>0) sfx.beep();
     if(S.endIn<=0){ S.endIn=0; $('#endLbl').style.display='none';
       if(['lesson','countdown','done'].includes(S.screen)){ ['#ovDone','#ovCount'].forEach(q=>$(q).classList.remove('on')); holdTone(false); S.press=null; car.brake=false; showResults(true); } } }
-  const active = S.screen==='lesson'||S.screen==='practice';
+  const active = (S.screen==='lesson'||S.screen==='practice') && !$('#ovHelp').classList.contains('on');
   if(active){
     if(S.screen==='lesson'){ S.lessonT+=dt; $('#timeLbl').textContent='TIME '+fmt(S.results.reduce((a,r)=>a+r.time,0)+S.lessonT); }
     S.stepT+=dt;
@@ -829,6 +934,7 @@ $('#enterBtn').onclick=()=>{
   $('#ovTitle').classList.remove('on');
   S.screen='practice'; S.results=[]; S.eyes=0; S.practiceReach=false;
   startLesson(-1);
+  if(!S.helpSeen) openHelp();
   if(S.live) registerPlayer();
   updateWait();
 };
@@ -838,14 +944,16 @@ function beginCountdown(mode, how){
   $('#cdHow').textContent = how || (S.choice==='auto'?'Picked for you':'Your choice');
   $('#cdWho').textContent = S.live?'The presenter pressed Start':'Get ready';
   if(S.live) pushStatus({ status:'countdown', mode, lesson:0, done:false, score:0 });
+  $('#callout').style.display='none';
   $('#ovCount').classList.add('on'); S.screen='countdown'; S.countdown=10; $('#cdNum').textContent='10'; sfx.beep();
   layoutReach();
 }
 function showResults(early){
-  S.screen='results';
+  S.screen='results'; $('#callout').style.display='none';
   const tot=S.results.reduce((a,r)=>a+r.pts,0), tt=S.results.reduce((a,r)=>a+r.time,0), mis=S.results.reduce((a,r)=>a+r.mistakes,0);
   $('#rsPts').textContent=tot+' PTS'; $('#rsTime').textContent=fmt(tt); $('#rsMis').textContent=mis; $('#rsEyes').textContent=Math.round(S.eyes)+' S';
-  $('#rsSub').textContent=(early?`Time's up · ${S.results.length} of 6 lessons · `:'Lesson complete · ')+(S.mode==='reach'?'Limited hand reach':'Standard');
+  const hardN=S.results.filter(r=>r.hard).length;
+  $('#rsSub').textContent=(hardN?`Hard mode (+20%) · `:'')+(early?`Time's up · ${S.results.length} of 6 lessons · `:'Lesson complete · ')+(S.mode==='reach'?'Limited hand reach':'Standard');
   const tb=$('#rsRows'); tb.textContent='';
   S.results.forEach(r=>{ const tr=document.createElement('tr'); [r.name,fmt(r.time),r.mistakes,r.pts].forEach((v,i)=>{ const td=document.createElement('td'); td.textContent=v; if(i===2&&r.mistakes) td.style.color='#a51d1d'; if(i===3) td.style.fontWeight='700'; tr.appendChild(td); }); tb.appendChild(tr); });
   const res={ score:tot, time:Math.round(tt), mistakes:mis, eyes:Math.round(S.eyes), mode:S.mode };
@@ -1126,7 +1234,7 @@ function renderPresenter(){
 }
 
 /* boot */
-resetCar(); S.screen='title'; L=PRACTICE; renderAll(); if(!window.claude) refreshTitle();
+resetCar(); S.screen='title'; L=PRACTICE; setHints(S.hints); renderAll(); if(!window.claude) refreshTitle();
 initLive();
 window.__NG = { S, car, scene, LIVE, act, setBrake, startPress, endPress, beginCountdown, startLesson, step:()=>step(), moveScan, isReach };
 }
