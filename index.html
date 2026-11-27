@@ -20,6 +20,7 @@ button,input{font-family:inherit}
 .px{font-family:'Silkscreen',monospace}
 #fit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:1280px;height:800px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transform-origin:center center;flex:none}
+#top .chip,#timeLbl,#scoreLbl,#top .tbtn{flex:none}
 #top{display:flex;align-items:center;gap:10px;padding:10px 18px;white-space:nowrap;border-bottom:4px solid var(--ink);background:#fff;height:56px}
 #top.wait{background:var(--ink);color:#fff}
 .logo{font-family:'Silkscreen';font-size:20px;font-weight:700;white-space:nowrap}
@@ -141,9 +142,8 @@ td:first-child,th:first-child{text-align:left}
   <div id="top">
     <span class="logo">NULL &amp; GO</span>
     <div id="dots"></div>
-    <span id="lessonLbl" style="font-size:14px;color:#4a525c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+    <span id="lessonLbl" style="font-size:14px;color:#4a525c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 0;min-width:0"></span>
     <span id="waitLbl" style="font-size:15px;white-space:nowrap;display:none"></span>
-    <span style="flex:1"></span>
     <span id="modeChip" class="chip">Standard</span>
     <span id="endLbl" class="px" style="display:none;font-size:15px;padding:4px 10px;background:#e0332f;color:#fff;border:2px solid #15181c;white-space:nowrap">ENDS IN 10</span>
     <span id="timeLbl" class="px" style="font-size:14px;white-space:nowrap">TIME 0:00</span>
@@ -236,9 +236,9 @@ td:first-child,th:first-child{text-align:left}
           </div>
         </div>
         <ol style="margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:16px;line-height:1.4">
-          <li><span class="hnum">1</span> <b>Road.</b> What is happening outside: turns, rain, a stopped car.</li>
+          <li><span class="hnum">1</span> <b>Road.</b> What is happening outside: a turn, a stopped car, night and rain.</li>
           <li><span class="hnum">2</span> <b>Your mission.</b> Read the dark bar first. It tells you what to do next. It blinks when there is a new mission.</li>
-          <li><span class="hnum">3</span> <b>Message center.</b> What the car tells you back, like "Hazards on" or a red alarm.</li>
+          <li><span class="hnum">3</span> <b>Message center.</b> What the car tells you back, like "Hazards on" or "Park brake set".</li>
           <li><span class="hnum">4</span> <b>Touchscreen buttons.</b> <b>Tap</b> = click once. <b>Hold</b> = keep the mouse button down until the blue bar fills. On Easy, the button to use has a blue outline and a yellow tag.</li>
           <li><span class="hnum">5</span> <b>Brake.</b> Hold the <b>right mouse button</b> or the <b>Space bar</b>. Shifting gears needs the brake held.</li>
           <li><span class="hnum" style="background:#ffcc00;color:#15181c">★</span> <b>Part 2 · Limited hand reach:</b> you can only click buttons near your hand. For the rest, <b>scroll</b> to move the yellow box and tap the big <b>Switch</b> (or J and K).</li>
@@ -303,7 +303,7 @@ td:first-child,th:first-child{text-align:left}
       <div style="width:480px;display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;gap:14px">
           <div class="box" style="flex:1"><div class="px" id="pHere" style="font-size:42px;line-height:1">0</div><div class="muted" id="pHereSub">registered players</div></div>
-          <div class="box" style="flex:1"><div class="px" id="pSeats" style="font-size:42px;line-height:1">0</div><div class="muted">playing now</div></div></div>
+          <div class="box" style="flex:1"><div class="px" id="pSeats" style="font-size:42px;line-height:1">0</div><div class="muted">playing now</div></div>
         </div>
 
         <div class="box muted" id="pExplain" style="font-size:15px;line-height:1.5">Everyone plays Part 1 · Standard, then Part 2 · Limited hand reach: the same 3 lessons. The class board shows both times after both parts.</div>
@@ -314,7 +314,7 @@ td:first-child,th:first-child{text-align:left}
         </div>
         <button class="tbtn" id="endAll" type="button" style="height:46px;background:#15181c;color:#fff">End game · 10 s warning, then results</button>
         <button class="tbtn" id="toGarage" type="button" style="height:46px">Send everyone back to the practice garage</button>
-        <button class="tbtn" id="resetAll" type="button" style="height:46px;border-color:#a51d1d;color:#a51d1d">Reset seats &amp; scores (new session)</button>
+        <button class="tbtn" id="resetAll" type="button" style="height:46px;border-color:#a51d1d;color:#a51d1d">Reset players &amp; scores (new session)</button>
         <span class="muted" id="pStatus"></span>
       </div>
       <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-height:0">
@@ -515,9 +515,10 @@ const LESSONS = [
    { chip:'Signal left', say:'A left turn is coming. Tap ◀ LEFT to signal.', allow:A('sigL','tap'), enter:()=>{ scene.sign=true; }, done:c=>c.signal==='L', tgt:'sigL' },
    { chip:'Brake to stop', say:'A car has stopped ahead! Hold the brake until you stop.', allow:NONE, hint:'Brake: right-click or Space.', enter:()=>{ scene.sign=false; scene.carAhead=true; scene.gap=70; S.tooClose=false; }, done:c=>c.speed<.5 && c.brake, tgt:'brake' },
    { chip:'Hold hazards', say:'Keep braking. Hold HAZARDS for 2 seconds to warn drivers behind you.', allow:A('haz'), done:c=>c.haz, tgt:'haz' } ] },
- { id:3, name:'Night & park', car:{ gear:'D', speed:18 }, scene:{ night:true },
+ { id:3, name:'Night, rain & park', car:{ gear:'D', speed:18 }, scene:{ night:true },
    steps:[
    { chip:'Headlights', say:'It\'s getting dark. Tap LIGHTS until you reach Headlights.', allow:A('lights'), done:c=>c.lights===2, tgt:'lights' },
+   { chip:'Wipers', say:'It\'s starting to rain! Tap WIPERS to turn them on.', allow:A('wipers','tap'), enter:()=>{ scene.rain=2; }, done:c=>c.wipers>=1, tgt:'wipers' },
    { chip:'Brake to stop', say:'Time to park. Hold the brake until you stop.', allow:NONE, hint:'Brake: right-click or Space.', done:c=>c.speed<.5 && c.brake, tgt:'brake' },
    { chip:'Shift to P', say:'Keep braking and tap P.', allow:A('gear'), done:c=>c.gear==='P', tgt:'gear' },
    { chip:'Park brake on', say:'Set the park brake: hold PARK BRAKE for 2 seconds.', allow:A('pbrake','hold'), hint:'Hold it for 2 seconds.', done:c=>c.pbrake, tgt:'pbrake' },
@@ -569,7 +570,7 @@ function finishLesson(){
   $('#dnTitle').textContent=`PART ${S.part} · LESSON ${L.id} DONE`;
   $('#dnPts').textContent='+'+fpts;
   $('#dnSub').textContent=fmt(secs)+' · '+S.mistakes+(S.mistakes===1?' mistake':' mistakes');
-  const NEXT={1:'Drive: shift to D, signal, stop and turn on the hazards.',2:'Night & park: headlights, park, and put AEVIT to sleep.'};
+  const NEXT={1:'Drive: shift to D, signal, stop and turn on the hazards.',2:'Night, rain & park: headlights, wipers, park, and put AEVIT to sleep.'};
   let nx='', wait=2.4;
   if(L.id<LESSONS.length){ nx='Next up · Lesson '+(L.id+1)+' · '+NEXT[L.id]; wait=3.4; }
   else if(S.part===1){ nx="PART 2 · LIMITED HAND REACH. Same 3 lessons, but now your hand can only reach part of the screen. For far buttons: scroll to move the yellow box, then tap or hold the big SWITCH."; wait=8; }
@@ -704,12 +705,12 @@ function renderTop(){
   const top=$('#top'), practice=S.screen==='practice';
   top.classList.toggle('wait', practice);
   $('#lessonLbl').style.display=practice?'none':'inline'; $('#waitLbl').style.display=practice?'inline':'none';
-  if(!practice && S.li>=0) $('#lessonLbl').textContent=`Part ${S.part} · Lesson ${L.id} of 3 · ${L.name}`;
+  if(!practice && S.li>=0) $('#lessonLbl').textContent=`Lesson ${L.id}/3 · ${L.name}`;
   const dots=document.querySelectorAll('#dots span');
   const pos=(S.part-1)*3+S.li; dots.forEach((d,i)=>{ d.style.background = i<pos ? 'var(--grn)' : i===pos ? 'var(--blue)' : '#d5dae0'; d.style.borderColor = i<3 ? '#15181c' : '#b38f00'; });
   const mc=$('#modeChip');
   if(practice){ mc.textContent='Practice · nothing counts'; mc.style.background='#2b3139'; mc.style.color='#fff'; renderSeatChip(); }
-  else { mc.textContent = S.mode==='reach'?'Part 2 · Limited hand reach':'Part 1 · Standard'; mc.style.background = S.mode==='reach'?'#fff2cc':'#eef1f4'; mc.style.color=INK; }
+  else { mc.textContent = S.mode==='reach'?'Part 2 · Limited reach':'Part 1 · Standard'; mc.style.background = S.mode==='reach'?'#fff2cc':'#eef1f4'; mc.style.color=INK; }
   $('#timeLbl').style.display=practice?'none':'inline'; $('#scoreLbl').style.display=practice?'none':'inline';
 }
 function renderChips(){
@@ -731,7 +732,7 @@ function renderSide(){
     const mk=(t,on,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.textContent=t; if(on){ b.style.background='#15181c'; b.style.color='#fff'; } b.onclick=fn; side.appendChild(b); };
     mk('Try: Standard', !S.practiceReach, ()=>{ S.practiceReach=false; layoutReach(); renderSide(); });
     mk('Try: Limited reach', S.practiceReach, ()=>{ S.practiceReach=true; layoutReach(); renderSide(); });
-    if(!S.live){ const b=document.createElement('button'); b.type='button'; b.className='cta'; b.style.width='200px'; b.style.height='48px'; b.style.fontSize='17px'; b.textContent='Start lesson 1'; b.onclick=()=>beginCountdown(); side.appendChild(b); }
+    if(!S.live){ const b=document.createElement('button'); b.type='button'; b.className='cta'; b.style.width='200px'; b.style.height='48px'; b.style.fontSize='17px'; b.textContent='Start Part 1'; b.onclick=()=>beginCountdown(); side.appendChild(b); }
   } else if(st){
     const b=document.createElement('button'); b.type='button'; b.className='tbtn'; b.textContent='Skip card'; b.onclick=()=>{ advance(); renderAll(); }; side.appendChild(b);
   }
@@ -794,7 +795,7 @@ function calloutFor(st){
   if(st.tgt==='start') wantHold=true;
   if(st.tgt==='pbrake') wantHold=/hold/i.test(say);
   let t = wantHold ? `HOLD ${ms/1000} s` : 'TAP';
-  if(st.tgt==='lights' && L.id===4 && car.lights<2) t='TAP ('+(2-car.lights)+'×)';
+  if(st.tgt==='lights' && st.chip==='Headlights' && car.lights<2) t='TAP ('+(2-car.lights)+'×)';
   if(isReach() && FAR[st.tgt]) t='Scroll here, then '+(wantHold?'HOLD':'TAP')+' SWITCH';
   return { el, t };
 }
@@ -967,7 +968,7 @@ function showResults(early){
   $('#rsTime').textContent=fmt(sp.time); $('#rsMis').textContent=fmt(rp.time); $('#rsEyes').textContent=Math.round(S.eyes)+' S';
   const ratio = (sp.n===3 && rp.n===3 && sp.time>0) ? (rp.time/sp.time) : 0;
   const hardN=S.results.filter(r=>r.hard).length;
-  $('#rsSub').textContent=(hardN?'Hard mode (+20%) · ':'')+(early?`Time's up · ${S.results.length} of 6 lessons`:(ratio?`Limited hand reach took ${ratio.toFixed(1)}× as long`:'Both parts complete'));
+  $('#rsSub').textContent=(hardN?'Hard mode (+20%) · ':'')+(early?`Time's up · ${S.results.length} of 6 lessons`:(ratio ? (ratio<1.1 ? 'Limited hand reach took about the same time' : `Limited hand reach took ${ratio.toFixed(1)}× as long`) : 'Both parts complete'));
   const tb=$('#rsRows'); tb.textContent='';
   S.results.forEach(r=>{ const tr=document.createElement('tr'); [(r.part===1?'Standard · ':'Limited · ')+r.name,fmt(r.time),r.mistakes,r.pts].forEach((v,i)=>{ const td=document.createElement('td'); td.textContent=v; if(i===2&&r.mistakes) td.style.color='#a51d1d'; if(i===3) td.style.fontWeight='700'; if(r.part===2) tr.style.background='#fffbe6'; tr.appendChild(td); }); tb.appendChild(tr); });
   const res={ score:tot, time:Math.round(sp.time+rp.time), stdTime:Math.round(sp.time), reachTime:Math.round(rp.time), mistakes:sp.mis+rp.mis, eyes:Math.round(S.eyes) };
@@ -1115,7 +1116,7 @@ function renderSeats(){
 }
 function renderSeatChip(){
   if(!S.live || S.screen!=='practice' || LIVE.admin) return;
-  const mc=$('#modeChip'); mc.textContent='Registered ✓ · Part 1 Standard → Part 2 Limited reach'; mc.style.background='#1f9d55'; mc.style.color='#fff';
+  const mc=$('#modeChip'); mc.textContent='Registered ✓'; mc.style.background='#1f9d55'; mc.style.color='#fff';
 }
 function updateWait(){
   if(S.screen!=='practice') return;
@@ -1198,8 +1199,8 @@ async function writeState(patch){
 }
 $('#muteAll').onclick=()=>writeState({ muteAll:!LIVE.state.muteAll });
 $('#showBoard').onclick=()=>{ $('#ovPresenter').classList.remove('on'); renderBoard(); $('#closeBoardBtn').style.display='block'; $('#ovResults').classList.add('on'); };
-$('#resetAll').onclick=async()=>{ if($('#resetAll').dataset.c!=='1'){ $('#resetAll').dataset.c='1'; $('#resetAll').textContent='Press again to reset everything'; setTimeout(()=>{ $('#resetAll').dataset.c=''; $('#resetAll').textContent='Reset seats & scores (new session)'; },3000); return; }
-  $('#resetAll').dataset.c=''; $('#resetAll').textContent='Reset seats & scores (new session)';
+$('#resetAll').onclick=async()=>{ if($('#resetAll').dataset.c!=='1'){ $('#resetAll').dataset.c='1'; $('#resetAll').textContent='Press again to reset everything'; setTimeout(()=>{ $('#resetAll').dataset.c=''; $('#resetAll').textContent='Reset players & scores (new session)'; },3000); return; }
+  $('#resetAll').dataset.c=''; $('#resetAll').textContent='Reset players & scores (new session)';
   const ep=LIVE.state.epoch||1, keep=myPlayers().map(p=>({ name:String(p.name||'Player').slice(0,20), mode:p.mode||'', done:!!p.done, score:p.score||0, time:p.time||0, round:p.round||0 }));
   if(keep.length){ try{ await LIVE.db.doc('live/history/session-'+ep).set({ savedAt:Date.now(), epoch:ep, players:keep }); }catch(e){} }
   if(LIVE.fb){ try{ await LIVE.fb.fdb.ref('players').remove(); }catch(e){} }
