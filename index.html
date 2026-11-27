@@ -123,6 +123,15 @@ td:first-child,th:first-child{text-align:left}
 @keyframes bob{from{margin-top:0}to{margin-top:6px}}
 @media (prefers-reduced-motion:reduce){#callout.bob{animation:none}}
 .hnum{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:#2f6bff;color:#fff;font:700 13px 'Silkscreen',monospace;flex:none;vertical-align:middle}
+.needs{animation:needs .55s ease-in-out infinite alternate}
+@keyframes needs{from{box-shadow:0 0 0 0 rgba(255,204,0,0)}to{box-shadow:0 0 0 6px #ffcc00}}
+.cards.needs{border-radius:2px}
+.regstep{display:flex;align-items:center;gap:6px;padding:4px 10px;border:2px solid #c9d2de;color:#4a525c;font-size:14px;font-weight:700;background:#fff}
+.regstep.cur{background:#ffcc00;color:#15181c;border-color:#15181c}.regstep.ok{background:#e3f3ea;color:#1f9d55;border-color:#1f9d55}
+@media (prefers-reduced-motion:reduce){.needs{animation:none;box-shadow:0 0 0 4px #ffcc00}}
+.bannerBlink{animation:bblink .45s ease-in-out 0s 8 alternate}
+@keyframes bblink{from{background:#ffcc00}to{background:#fff}}
+@media (prefers-reduced-motion:reduce){.bannerBlink{animation:none}}
 #toast{position:absolute;left:50%;top:270px;transform:translateX(-50%);padding:10px 18px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;border:3px solid var(--yel);display:none;z-index:4;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.k.pressed{transform:none}}
 </style>
@@ -178,6 +187,7 @@ td:first-child,th:first-child{text-align:left}
 
   <!-- title -->
   <div class="ov on" id="ovTitle">
+    <div id="regBanner" role="status" style="display:none;position:absolute;left:0;right:0;top:0;z-index:3;padding:14px 56px;background:#ffcc00;color:#15181c;font-size:19px;font-weight:700;border-bottom:4px solid #15181c" class="bannerBlink"></div>
     <div style="position:relative;height:300px;flex:none" id="titleScene">
       <button class="tbtn presLink" type="button" style="display:none;position:absolute;right:24px;top:20px;z-index:2;height:40px;font-size:15px">Presenter panel</button>
       <div style="position:absolute;left:56px;top:40px;padding:14px 22px;background:#fff;border:4px solid #15181c;box-shadow:6px 6px 0 #15181c"><span class="px" style="font-size:56px;font-weight:700;line-height:1">NULL &amp; GO</span></div>
@@ -186,16 +196,17 @@ td:first-child,th:first-child{text-align:left}
     <div style="flex:1;display:flex;gap:44px;padding:22px 56px;border-top:4px solid #15181c;min-height:0">
       <div style="width:400px;display:flex;flex-direction:column;gap:14px">
         <p style="margin:0;font-size:17px;line-height:1.5;color:#4a525c">Your first lesson on the controls a driver uses to start, shift, signal, see and shut down. Six short lessons, about 7 minutes.</p>
-        <label id="nameWrap" style="display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:700">Your name for the class board<input id="nameIn" class="inp" maxlength="20" autocomplete="off" placeholder="Type your name"></label>
+        <label id="nameWrap" style="display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:700">Your name for the class board (required)<input id="nameIn" class="inp" maxlength="20" autocomplete="off" placeholder="Type your name"></label>
         <div id="soloBest" class="box" style="display:none;font-size:15px"></div>
         <div id="liveNote" class="muted"></div>
       </div>
       <div style="flex:1;display:flex;flex-direction:column;gap:14px">
-        <span id="chooseLbl" style="font-size:16px;font-weight:700">Choose how you'll drive (optional)</span>
+        <div id="regSteps" style="display:flex;gap:8px;align-items:center"><span class="regstep" id="rs1">1 · Type your name</span><span class="regstep" id="rs2">2 · Choose how you'll drive</span><span class="regstep" id="rs3">3 · Confirm</span><span style="flex:1"></span><span class="muted" id="regCount"></span></div>
+        <span id="chooseLbl" style="font-size:16px;font-weight:700">Choose how you'll drive</span>
         <div class="cards">
           <button class="card" type="button" data-mode="standard"><b>Standard</b><span class="tag" id="seatTag" style="display:none"></span><span>Reach the whole touchscreen with your mouse.</span></button>
           <button class="card" type="button" data-mode="reach"><b>Limited hand reach</b><span>Only part of the screen is in reach. Use a remote switch for the rest.</span></button>
-          <button class="card sel" type="button" data-mode="auto"><b id="autoLbl">Let the game choose</b><span id="autoSub">You'll find out when the lesson starts.</span></button>
+          <button class="card" type="button" data-mode="auto"><b id="autoLbl">Let the game choose</b><span id="autoSub">You'll find out when the lesson starts.</span></button>
         </div>
         <div style="display:flex;align-items:center;gap:10px;font-size:15px"><b>Difficulty</b>
           <button type="button" class="tbtn diffBtn" data-h="1" style="height:40px">Easy · show which button to press</button>
@@ -291,7 +302,7 @@ td:first-child,th:first-child{text-align:left}
     <div style="flex:1;display:flex;gap:32px;min-height:0">
       <div style="width:480px;display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;gap:14px">
-          <div class="box" style="flex:1"><div class="px" id="pHere" style="font-size:42px;line-height:1">0</div><div class="muted">people on the page now (with you)</div></div>
+          <div class="box" style="flex:1"><div class="px" id="pHere" style="font-size:42px;line-height:1">0</div><div class="muted" id="pHereSub">registered players</div></div>
           <div class="box" style="flex:1"><div class="px" id="pSeats" style="font-size:42px;line-height:1">0/5</div><div class="muted">Standard seats taken</div></div>
         </div>
         <div class="box" style="display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700">Standard seats<span style="flex:1"></span><button class="tbtn" id="seatMinus" type="button" aria-label="Fewer seats" style="width:44px;height:44px;font-size:20px">–</button><span class="px" id="seatN" style="font-size:24px;width:44px;text-align:center">5</span><button class="tbtn" id="seatPlus" type="button" aria-label="More seats" style="width:44px;height:44px;font-size:20px">+</button></div>
@@ -543,7 +554,7 @@ const PRACTICE = { id:0, name:'Practice', car:{}, scene:{ garage:true }, practic
   { chip:'4 Free play', say:'Card 4 of 4: Free play. Press anything. The message center explains each button.', free:true, done:()=>false, tgt:null } ] };
 
 /* ---------------- game state ---------------- */
-const S = { hints: store.get('ng_hints')!=='0', helpSeen:false, screen:'title', mode:'standard', choice:'auto', live:false, li:-1, si:0, lessonT:0, stepT:0, mistakes:0, eyes:0, results:[], brakeHeld:0,
+const S = { choice:null, hints: store.get('ng_hints')!=='0', helpSeen:false, screen:'title', mode:'standard', live:false, li:-1, si:0, lessonT:0, stepT:0, mistakes:0, eyes:0, results:[], brakeHeld:0,
   feedback:null, fbT:0, press:null, scan:0, overPanel:false, practiceReach:false, name:'', countdown:0, doneT:0 };
 let L = PRACTICE;
 
@@ -640,6 +651,8 @@ function setBrake(on){
 /* pointer wiring */
 const stageEl=$('#stage');
 stageEl.addEventListener('contextmenu', e=>{ e.preventDefault(); });
+// buttons outside the touchscreen should not keep keyboard focus (Space is the brake)
+stageEl.addEventListener('click', e=>{ const b=e.target.closest('button'); if(b && !b.closest('#panel') && e.detail>0) b.blur(); });
 stageEl.addEventListener('pointerdown', e=>{
   if(e.button===2){ e.preventDefault(); setBrake(true); return; }
   if(e.button!==0) return;
@@ -656,7 +669,7 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyJ' && !e.repeat && isReach()){ moveScan(1); }
   if(e.code==='KeyK' && !e.repeat && isReach()){ const s=SCAN[S.scan]; startPress(s.id, s.val, true); }
 });
-addEventListener('keyup', e=>{ if(e.code==='Space') setBrake(false); if(e.code==='KeyK') endPress(); });
+addEventListener('keyup', e=>{ if(e.code==='Space' && e.target.tagName!=='INPUT'){ e.preventDefault(); setBrake(false); } if(e.code==='KeyK') endPress(); });
 stageEl.addEventListener('wheel', e=>{ if(!isReach()) return; e.preventDefault(); const now=performance.now(); if(now-(S.wheelT||0)<140) return; S.wheelT=now; moveScan(e.deltaY>0||e.deltaX>0?1:-1); }, {passive:false});
 $('#panel').addEventListener('pointerenter', ()=>S.overPanel=true);
 $('#panel').addEventListener('pointerleave', ()=>S.overPanel=false);
@@ -925,9 +938,25 @@ if(window.p5){ new p5(sketch); new p5(titleSketch); }
 else { (function loop(){ tick(); requestAnimationFrame(loop); })(); }
 
 /* ---------------- screens ---------------- */
+function showRegBanner(t){ const b=$('#regBanner'); b.textContent=t; b.style.display='block'; b.classList.remove('bannerBlink'); void b.offsetWidth; b.classList.add('bannerBlink'); sfx.beep(); renderReg(); }
+function nameOk(){ return !S.live || ($('#nameIn').value||'').trim().length>0; }
+function renderReg(){
+  const n=nameOk(), c=!!S.choice, ready=n&&c;
+  const step = !n ? 1 : !c ? 2 : 3;
+  [['#rs1',1],['#rs2',2],['#rs3',3]].forEach(([q,i])=>{ const e=$(q); e.className='regstep'+(i<step?' ok':i===step?' cur':''); e.textContent=(i<step?'✓ ':'')+e.textContent.replace(/^✓ /,''); });
+  $('#rs1').style.display = S.live ? '' : 'none';
+  $('#rs1').textContent=(step>1?'✓ ':'')+'1 · Type your name'; $('#rs2').textContent=(step>2?'✓ ':'')+(S.live?'2':'1')+" · Choose how you'll drive"; $('#rs3').textContent=(S.live?'3':'2')+' · Confirm';
+  $('#nameIn').classList.toggle('needs', S.live && step===1);
+  document.querySelector('.cards').classList.toggle('needs', step===2);
+  const eb=$('#enterBtn'); eb.disabled=!ready; eb.classList.toggle('needs', ready);
+  eb.textContent = !ready ? (step===1 ? 'Type your name first' : 'Choose how you\'ll drive') : (S.live ? 'Confirm & enter the practice garage' : 'Confirm & start with practice');
+}
+$('#nameIn').addEventListener('input', renderReg);
 function soloMode(){ if(S.choice==='auto') return Math.random()<.5?'standard':'reach'; return S.choice; }
-document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{ S.choice=c.dataset.mode; if(S.live) renderSeats(); document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===c)); sfx.tap(); });
+document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{ S.choiceTouched=true; S.choice=c.dataset.mode; renderReg(); if(S.live) renderSeats(); document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===c)); sfx.tap(); });
 $('#enterBtn').onclick=()=>{
+  if(!nameOk() || !S.choice){ renderReg(); sfx.bad(); return; }
+  $('#regBanner').style.display='none';
   ac(); loopBeds();
   S.name=($('#nameIn').value||'').trim().slice(0,20) || 'Player';
   store.set('ng_name', S.name);
@@ -935,7 +964,7 @@ $('#enterBtn').onclick=()=>{
   S.screen='practice'; S.results=[]; S.eyes=0; S.practiceReach=false;
   startLesson(-1);
   if(!S.helpSeen) openHelp();
-  if(S.live) registerPlayer();
+  if(S.live){ registerPlayer(); autoJoin(); }
   updateWait();
 };
 function beginCountdown(mode, how){
@@ -944,7 +973,7 @@ function beginCountdown(mode, how){
   $('#cdHow').textContent = how || (S.choice==='auto'?'Picked for you':'Your choice');
   $('#cdWho').textContent = S.live?'The presenter pressed Start':'Get ready';
   if(S.live) pushStatus({ status:'countdown', mode, lesson:0, done:false, score:0 });
-  $('#callout').style.display='none';
+  $('#callout').style.display='none'; $('#ovHelp').classList.remove('on'); S.helpSeen=true;
   $('#ovCount').classList.add('on'); S.screen='countdown'; S.countdown=10; $('#cdNum').textContent='10'; sfx.beep();
   layoutReach();
 }
@@ -968,14 +997,15 @@ $('#closeBoardBtn').onclick=()=>{ $('#ovResults').classList.remove('on'); };
 /* solo best */
 function saveSolo(r){ let b=null; try{ b=JSON.parse(store.get('ng_best')||'null'); }catch(e){} if(!b || r.score>b.score) store.set('ng_best', JSON.stringify(r)); }
 function refreshTitle(){
+  setTimeout(renderReg,0);
   const nm=store.get('ng_name'); if(nm && !$('#nameIn').value) $('#nameIn').value=nm;
   if(S.live){
-    $('#chooseLbl').textContent='Choose how you\'ll drive (optional)'; $('#autoLbl').textContent='Let the game choose'; $('#autoSub').textContent='You\'ll find out when the lesson starts.';
-    $('#enterBtn').textContent='Enter the practice garage'; $('#titleFoot').textContent='Standard seats are first come, first served. The lesson starts when the presenter presses Start.';
+    $('#chooseLbl').textContent='Choose how you\'ll drive'; $('#autoLbl').textContent='Let the game choose'; $('#autoSub').textContent='You\'ll find out when the lesson starts.';
+    $('#titleFoot').textContent='Standard seats are first come, first served. The lesson starts when the presenter presses Start.';
     $('#nameWrap').style.display='flex'; $('#soloBest').style.display='none';
   } else {
     $('#chooseLbl').textContent='Choose how you\'ll drive'; $('#autoLbl').textContent='Surprise me'; $('#autoSub').textContent='The game picks a mode for you.';
-    $('#enterBtn').textContent='Start with practice'; $('#titleFoot').textContent='Solo version · play any time · your best score stays on this laptop.';
+    $('#titleFoot').textContent='Solo version · play any time · your best score stays on this laptop.';
     $('#nameWrap').style.display='none';
     let b=null; try{ b=JSON.parse(store.get('ng_best')||'null'); }catch(e){}
     const sb=$('#soloBest'); if(b){ sb.style.display='block'; sb.textContent=''; const t=document.createElement('span'); t.textContent='Your best on this laptop: '; const v=document.createElement('b'); v.textContent=b.score+' · '+(b.mode==='reach'?'Limited reach':'Standard')+' · '+fmt(b.time); sb.append(t,v); } else sb.style.display='none';
@@ -1034,31 +1064,43 @@ function onState(){
   const round=st.round||0, gRound=st.garageRound||0;
   if(!LIVE.seenFirst){ LIVE.seenFirst=true; LIVE.garageSeen=gRound; if(!(st.phase==='countdown' && Date.now()-(st.startedAt||0)<12000)) LIVE.startedRound=round; }
   const eRound=st.endRound||0; if(LIVE.endSeen===undefined) LIVE.endSeen=eRound;
-  if(LIVE.admin){ LIVE.startedRound=round; LIVE.garageSeen=gRound; LIVE.endSeen=eRound; return; }
+  if(LIVE.admin){ LIVE.startedRound=round; LIVE.garageSeen=gRound; LIVE.endSeen=eRound;
+    if(st.phase==='countdown' && LIVE.phaseTimerRound!==round){ LIVE.phaseTimerRound=round;
+      setTimeout(()=>{ if(LIVE.state.phase==='countdown' && (LIVE.state.round||0)===round) writeState({ phase:'playing' }); }, Math.max(0, 11000-(Date.now()-(st.startedAt||0)))); }
+    return; }
   if(eRound!==LIVE.endSeen){ LIVE.endSeen=eRound;
     if(['lesson','countdown','done'].includes(S.screen)){ S.endIn=10; $('#endLbl').style.display='inline-block'; sfx.beep(); toast('The presenter is ending the game in 10 seconds.'); } }
   if(gRound!==LIVE.garageSeen){
     LIVE.garageSeen=gRound;
     S.endIn=0; $('#endLbl').style.display='none';
-    if(S.screen!=='title' && !$('#ovTitle').classList.contains('on')){
+    if(S.screen==='title' || $('#ovTitle').classList.contains('on')) showRegBanner('The presenter is waiting for you. Please register: type your name, choose how you\'ll drive, then Confirm.');
+    else {
       ['#ovDone','#ovResults','#ovCount'].forEach(q=>$(q).classList.remove('on'));
-      S.screen='practice'; S.results=[]; S.eyes=0; startLesson(-1); toast('The presenter sent everyone back to the garage.'); LIVE.myRound=0; pushStatus({ status:'garage', lesson:0, done:false, score:0, time:0 });
+      S.screen='practice'; S.results=[]; S.eyes=0; startLesson(-1); toast('The presenter sent everyone back to the garage.'); LIVE.myRound=0; if(LIVE.myDoc && LIVE.myDoc.epoch!==st.epoch) registerPlayer(); else pushStatus({ status:'garage', lesson:0, done:false, score:0, time:0 });
       updateWait();
     }
   }
   if(st.phase==='countdown' && round!==LIVE.startedRound){
-    LIVE.startedRound=round; LIVE.myRound=round; S.endIn=0; $('#endLbl').style.display='none';
-    // bring everyone in, whatever screen they are on
+    LIVE.startedRound=round;
+    if(S.screen==='title' || $('#ovTitle').classList.contains('on')){ showRegBanner('The game has started! Register to join: type your name, choose how you\'ll drive, then Confirm.'); return; }
+    LIVE.myRound=round; S.endIn=0; $('#endLbl').style.display='none';
     ['#ovDone','#ovResults','#ovPresenter'].forEach(q=>$(q).classList.remove('on'));
-    if(S.screen==='title' || $('#ovTitle').classList.contains('on')){
-      S.name=($('#nameIn').value||'').trim().slice(0,20) || 'Player';
-      $('#ovTitle').classList.remove('on'); S.screen='practice'; startLesson(-1); registerPlayer();
-    }
     let a=(st.assign||{})[LIVE.uid];
     if(!a){ const me=mySeat(); a = (S.choice==='standard' && (!me || me.ok) && (me || seatsTaken(LIVE.uid)<st.seats)) ? 'standard' : 'reach'; }
     const mode = a;
     beginCountdown(mode, a ? (S.choice==='auto'?'Assigned at random':(S.choice===a?'Your choice':'Standard was full')) : 'Assigned');
-  }}
+  }
+  autoJoin();}
+function autoJoin(){
+  if(!S.live || LIVE.admin || S.screen!=='practice') return;
+  const st=LIVE.state, round=st.round||0;
+  if(round>0 && (st.phase==='playing'||st.phase==='countdown') && (LIVE.myRound||0)!==round){
+    LIVE.startedRound=round; LIVE.myRound=round;
+    let a=(st.assign||{})[LIVE.uid];
+    if(!a){ const me=mySeat(); a=(S.choice==='standard' && (me ? me.ok : seatsTaken(LIVE.uid)<st.seats)) ? 'standard' : 'reach'; }
+    beginCountdown(a, st.phase==='playing' ? 'Joining the game in progress' : 'Assigned');
+  }
+}
 async function pushStatus(patch){
   if(!S.live || !LIVE.uid || !LIVE.canWrite || !LIVE.myDoc || LIVE.admin) return;
   LIVE.myDoc=Object.assign({},LIVE.myDoc,patch,{ epoch:LIVE.state.epoch, round:LIVE.myRound||0, at:Date.now() });
@@ -1068,7 +1110,9 @@ async function registerPlayer(){
   if(!LIVE.db || !LIVE.uid || LIVE.admin) return;
   const prev=LIVE.players.find(p=>p.id===LIVE.uid && p.epoch===LIVE.state.epoch);
   const chosenAt = prev && prev.choice===S.choice && prev.chosenAt ? prev.chosenAt : Date.now();
-  const doc={ name:S.name, choice:S.choice, chosenAt, epoch:LIVE.state.epoch, progress:0, done:false, status:'garage', lesson:0, score:0, time:0, round:0 };
+  let doc={ name:S.name, choice:S.choice, chosenAt, epoch:LIVE.state.epoch, progress:0, done:false, status:'garage', lesson:0, score:0, time:0, round:0 };
+  // keep a finished result for the current round (e.g. after "Play again" or a reload)
+  if(prev && prev.done && prev.round && prev.round===(LIVE.state.round||0)){ doc=Object.assign({}, prev, { name:S.name, choice:S.choice, chosenAt, epoch:LIVE.state.epoch }); delete doc.id; LIVE.myRound=prev.round; }
   LIVE.myDoc=doc;
   try{ await LIVE.db.doc('players/'+LIVE.uid).set(doc); }catch(e){ LIVE.canWrite=false; $('#liveNote').textContent='You can play, but your score won\'t appear on the class board.'; }
 }
@@ -1085,6 +1129,8 @@ async function pushFinal(r){
 }
 function renderSeats(){
   if(!S.live) return;
+  { const n=myPlayers().length; $('#regCount').textContent = n ? `${n} ${n===1?'player':'players'} registered` : ''; }
+  if(!S.choiceTouched && S.screen==='title' && LIVE.uid){ const prev=LIVE.players.find(p=>p.id===LIVE.uid && p.epoch===LIVE.state.epoch); if(prev && prev.choice && prev.choice!==S.choice){ S.choice=prev.choice; document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x.dataset.mode===S.choice)); if(prev.name && !$('#nameIn').value) $('#nameIn').value=prev.name; renderReg(); } }
   const left=Math.max(0, LIVE.state.seats - seatsTaken(LIVE.uid));
   const tag=$('#seatTag'); tag.style.display='inline-block'; tag.textContent= left>0 ? `${left} of ${LIVE.state.seats} seats left` : 'Standard is full';
   const sc=document.querySelector('.card[data-mode="standard"]');
@@ -1106,12 +1152,11 @@ function renderSeatChip(){
 }
 function updateWait(){
   if(S.screen!=='practice') return;
-  const n = Math.max(LIVE.here, myPlayers().length);
+  const n = myPlayers().length;
   if(S.live){
     const ph=LIVE.state.phase;
-    $('#waitLbl').textContent = ph==='playing' ? 'Game in progress. You can join now.' : `Waiting for the presenter… ${n} ${n===1?'player':'players'} here`;
-    if(ph==='playing' && !$('#joinNow')){ const b=document.createElement('button'); b.id='joinNow'; b.type='button'; b.className='tbtn'; b.textContent='Join now'; b.onclick=()=>{ LIVE.myRound=LIVE.state.round||0; const left=LIVE.state.seats-seatsTaken(); beginCountdown(S.choice==='standard'&&left>0?'standard':(S.choice==='auto'&&left>0&&Math.random()<.3?'standard':'reach'),'Late join'); b.remove(); }; $('#top').insertBefore(b,$('#modeChip')); }
-    if(ph!=='playing' && $('#joinNow')) $('#joinNow').remove();
+    $('#waitLbl').textContent = ph==='playing' ? 'Game in progress. Joining…' : `Registered · waiting for the presenter… ${n} ${n===1?'player':'players'} registered`;
+    if($('#joinNow')) $('#joinNow').remove();
   } else $('#waitLbl').textContent='Practice garage · start the lesson when you\'re ready';
 }
 function renderBoard(){
@@ -1170,9 +1215,9 @@ async function initFirebase(){
 }
 function setFbUser(u){
   const { fdb } = LIVE.fb;
-  if(LIVE.uid && LIVE.uid!==u.uid){ fdb.ref('presence/'+LIVE.uid).remove().catch(()=>{}); }
   LIVE.uid=u.uid; LIVE.admin=isPresenterUser(u);
-  const pr=fdb.ref('presence/'+u.uid); pr.onDisconnect().remove(); pr.set(true).catch(()=>{});
+  if(LIVE.presRef){ LIVE.presRef.remove().catch(()=>{}); }
+  const pr=fdb.ref('presence/'+u.uid).push(); LIVE.presRef=pr; pr.onDisconnect().remove(); pr.set(true).catch(()=>{});
   if(LIVE.admin){ showPresenterControls(); $('#fbPresBtn').textContent='Presenter: signed in'; }
   if(LIVE.myDoc) registerPlayer();
 }
@@ -1192,19 +1237,20 @@ $('#resetAll').onclick=async()=>{ if($('#resetAll').dataset.c!=='1'){ $('#resetA
   $('#resetAll').dataset.c=''; $('#resetAll').textContent='Reset seats & scores (new session)';
   const ep=LIVE.state.epoch||1, keep=myPlayers().map(p=>({ name:String(p.name||'Player').slice(0,20), mode:p.mode||'', done:!!p.done, score:p.score||0, time:p.time||0, round:p.round||0 }));
   if(keep.length){ try{ await LIVE.db.doc('live/history/session-'+ep).set({ savedAt:Date.now(), epoch:ep, players:keep }); }catch(e){} }
-  await writeState({ phase:'lobby', epoch:ep+1, assign:{}, round:0 }); if(LIVE.fb) LIVE.fb.fdb.ref('players').remove().catch(()=>{});
+  if(LIVE.fb){ try{ await LIVE.fb.fdb.ref('players').remove(); }catch(e){} }
+  await writeState({ phase:'lobby', epoch:ep+1, assign:{}, garageRound:(LIVE.state.garageRound||0)+1 });
   $('#pStatus').textContent = keep.length ? `Saved ${keep.length} results from the last session. New session started.` : 'New session started.'; };
 $('#endAll').onclick=()=>writeState({ phase:'ended', endRound:(LIVE.state.endRound||0)+1 });
 $('#toGarage').onclick=()=>writeState({ phase:'lobby', garageRound:(LIVE.state.garageRound||0)+1 });
 $('#startAll').onclick=()=>{
   const assign=computeAssign();
   writeState({ phase:'countdown', assign, startedAt:Date.now(), round:(LIVE.state.round||0)+1 });
-  setTimeout(()=>writeState({ phase:'playing' }), 11000);
+
 };
 function renderPresenter(){
   if(!LIVE.admin) return;
   const ps=myPlayers(), st=LIVE.state;
-  $('#pHere').textContent=Math.max(LIVE.here, ps.length);
+  $('#pHere').textContent=ps.length; $('#pHereSub').textContent=`registered · ${Math.max(0,LIVE.here-1)} on the page now`;
   $('#pSeats').textContent=seatsTaken()+'/'+st.seats; $('#seatN').textContent=st.seats;
   const und=ps.filter(p=>p.choice!=='standard'&&p.choice!=='reach').length, waiting=Math.max(0,stdQueue().length-st.seats), open=Math.max(0,st.seats-seatsTaken());
   $('#pExplain').textContent=`${stdQueue().length} chose Standard (first ${st.seats} get it${waiting?`, ${waiting} over the limit`:''}). On Start, the ${und} undecided ${und===1?'player fills':'players fill'} the ${open} open ${open===1?'seat':'seats'} at random. Everyone else drives with Limited hand reach.`;
@@ -1236,7 +1282,7 @@ function renderPresenter(){
 /* boot */
 resetCar(); S.screen='title'; L=PRACTICE; setHints(S.hints); renderAll(); if(!window.claude) refreshTitle();
 initLive();
-window.__NG = { S, car, scene, LIVE, act, setBrake, startPress, endPress, beginCountdown, startLesson, step:()=>step(), moveScan, isReach };
+window.__NG = { showResults, S, car, scene, LIVE, act, setBrake, startPress, endPress, beginCountdown, startLesson, step:()=>step(), moveScan, isReach };
 }
 </script>
 </body>
